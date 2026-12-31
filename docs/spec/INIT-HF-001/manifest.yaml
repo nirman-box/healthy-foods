@@ -1,0 +1,350 @@
+{
+  "apiVersion": "prayog/v1",
+  "kind": "WorkManifest",
+  "initiative": "INIT-HF-001",
+  "stamp": {
+    "contract-version": "3",
+    "skill": "write-spec",
+    "skill-version": "3.0.0-rc.9.2",
+    "kind": "initiative",
+    "repo": "nirman-box/healthy-foods",
+    "role": "tech-lead",
+    "lane": "spec",
+    "act": "author",
+    "actor": "cursor-agent",
+    "actor-type": "agent",
+    "model": "grok-4.7",
+    "on-behalf-of": "Cursor Agent"
+  },
+  "assumptions": [],
+  "work": [
+    {
+      "wave": 1,
+      "provides": [],
+      "needs": [
+        "CTR-01@v1",
+        "CTR-02@v1"
+      ],
+      "tasks": [
+        {
+          "id": "TSK-W1-01",
+          "title": "Plan and sign-in screens",
+          "kind": "feature",
+          "implements": [
+            "REQ-01",
+            "REQ-02",
+            "REQ-13",
+            "REQ-17",
+            "REQ-18",
+            "REQ-34",
+            "REQ-43",
+            "REQ-44",
+            "REQ-45",
+            "REQ-46"
+          ],
+          "files": [
+            {
+              "path": "app/(auth)/login/page.tsx",
+              "action": "modify"
+            }
+          ],
+          "context": {
+            "prd-sections": [
+              "requirements"
+            ],
+            "spec-sections": [
+              "behaviour",
+              "interfaces"
+            ],
+            "adrs": [],
+            "code-paths": [
+              "app/(auth)/login/page.tsx"
+            ]
+          },
+          "depends_on": [],
+          "exit": {
+            "criteria": [
+              "Plan and sign-in screens shows the result"
+            ],
+            "proof": {
+              "kind": "unit",
+              "command": "npm test",
+              "expected": "acceptance tests pass"
+            }
+          }
+        },
+        {
+          "id": "TSK-W1-02",
+          "title": "Meal kitchen and delivery screens",
+          "kind": "feature",
+          "implements": [
+            "REQ-03",
+            "REQ-04",
+            "REQ-05",
+            "REQ-08",
+            "REQ-09",
+            "REQ-10",
+            "REQ-14",
+            "REQ-15",
+            "REQ-19",
+            "REQ-20",
+            "REQ-22",
+            "REQ-23",
+            "REQ-24",
+            "REQ-25",
+            "REQ-28",
+            "REQ-30",
+            "REQ-31",
+            "REQ-33",
+            "REQ-35",
+            "REQ-37",
+            "REQ-38",
+            "REQ-39",
+            "REQ-47",
+            "REQ-49",
+            "REQ-50"
+          ],
+          "files": [
+            {
+              "path": "app/meals/page.tsx",
+              "action": "create"
+            }
+          ],
+          "context": {
+            "prd-sections": [
+              "requirements"
+            ],
+            "spec-sections": [
+              "behaviour",
+              "interfaces"
+            ],
+            "adrs": [],
+            "code-paths": [
+              "app/api/healthy-foods-api/status/route.ts"
+            ]
+          },
+          "depends_on": [
+            "TSK-W1-01"
+          ],
+          "exit": {
+            "criteria": [
+              "Meal kitchen and delivery screens shows the result"
+            ],
+            "proof": {
+              "kind": "unit",
+              "command": "npm test",
+              "expected": "acceptance tests pass"
+            }
+          }
+        },
+        {
+          "id": "TSK-W1-03",
+          "title": "Pay screen",
+          "kind": "feature",
+          "implements": [
+            "REQ-06",
+            "REQ-07",
+            "REQ-21",
+            "REQ-29",
+            "REQ-48"
+          ],
+          "files": [
+            {
+              "path": "app/pay/page.tsx",
+              "action": "create"
+            }
+          ],
+          "context": {
+            "prd-sections": [
+              "requirements"
+            ],
+            "spec-sections": [
+              "behaviour",
+              "interfaces"
+            ],
+            "adrs": [],
+            "code-paths": [
+              "app/api/healthy-foods-api/status/route.ts"
+            ]
+          },
+          "depends_on": [
+            "TSK-W1-01"
+          ],
+          "exit": {
+            "criteria": [
+              "Pay screen shows the result"
+            ],
+            "proof": {
+              "kind": "unit",
+              "command": "npm test",
+              "expected": "acceptance tests pass"
+            }
+          }
+        },
+        {
+          "id": "TSK-W1-04",
+          "title": "Admin screens",
+          "kind": "feature",
+          "implements": [
+            "REQ-11",
+            "REQ-12",
+            "REQ-16",
+            "REQ-26",
+            "REQ-27",
+            "REQ-32",
+            "REQ-36",
+            "REQ-40",
+            "REQ-41",
+            "REQ-42",
+            "REQ-51",
+            "REQ-52",
+            "REQ-53",
+            "REQ-54",
+            "REQ-55",
+            "REQ-56",
+            "REQ-57",
+            "REQ-58"
+          ],
+          "files": [
+            {
+              "path": "app/admin/page.tsx",
+              "action": "create"
+            }
+          ],
+          "context": {
+            "prd-sections": [
+              "requirements"
+            ],
+            "spec-sections": [
+              "behaviour",
+              "interfaces"
+            ],
+            "adrs": [],
+            "code-paths": [
+              "app/(dashboard)/page.tsx"
+            ]
+          },
+          "depends_on": [
+            "TSK-W1-02",
+            "TSK-W1-03"
+          ],
+          "exit": {
+            "criteria": [
+              "Admin screens shows the result"
+            ],
+            "proof": {
+              "kind": "unit",
+              "command": "npm test",
+              "expected": "acceptance tests pass"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "wave": 2,
+      "provides": [],
+      "needs": [],
+      "tasks": [
+        {
+          "id": "TSK-W2-01",
+          "title": "Round 2 gap fixes and UI",
+          "kind": "feature",
+          "implements": [
+            "REQ-02",
+            "REQ-08",
+            "REQ-09",
+            "REQ-34",
+            "REQ-35",
+            "REQ-36"
+          ],
+          "files": [
+            {
+              "path": "app/plan/page.tsx",
+              "action": "modify"
+            }
+          ],
+          "context": {
+            "prd-sections": [
+              "requirements"
+            ],
+            "spec-sections": [
+              "behaviour"
+            ],
+            "adrs": [],
+            "code-paths": []
+          },
+          "depends_on": []
+        }
+      ]
+    },
+    {
+      "wave": 3,
+      "provides": [],
+      "needs": [],
+      "tasks": [
+        {
+          "id": "TSK-W3-01",
+          "title": "Food-app screens and defect fixes",
+          "kind": "feature",
+          "implements": [
+            "REQ-02",
+            "REQ-08",
+            "REQ-09",
+            "REQ-14",
+            "REQ-15",
+            "REQ-32",
+            "REQ-35",
+            "REQ-37",
+            "REQ-52",
+            "REQ-59"
+          ],
+          "files": [
+            {
+              "path": "app/plan/page.tsx",
+              "action": "modify"
+            }
+          ],
+          "context": {
+            "prd-sections": [
+              "requirements"
+            ],
+            "spec-sections": [
+              "behaviour"
+            ],
+            "adrs": [],
+            "code-paths": []
+          },
+          "depends_on": []
+        }
+      ]
+    }
+  ,
+    {
+      "wave": 4,
+      "provides": [],
+      "needs": [],
+      "tasks": [
+        {
+          "id": "TSK-W4-01",
+          "title": "Checkout, booking, delivery, menu, and plan fixes",
+          "kind": "feature",
+          "implements": ["REQ-03", "REQ-09", "REQ-13", "REQ-20", "REQ-21", "REQ-23", "REQ-25", "REQ-27", "REQ-52", "REQ-58", "REQ-59"],
+          "files": [
+            {
+              "path": "app/meals/page.tsx",
+              "action": "modify"
+            }
+          ],
+          "context": {
+            "prd-sections": ["requirements"],
+            "spec-sections": ["behaviour"],
+            "adrs": [],
+            "code-paths": []
+          },
+          "depends_on": []
+        }
+      ]
+    }
+  ]
+}
