@@ -207,9 +207,7 @@ Wave 1 builds the screens and BFF routes after the API routes exist. Task TSK-W1
     "app/api/healthy-foods-api/status/route.ts",
     "docs/spec/INIT-HF-001/questions.md"
   ],
-  "code_access": [
-    "workspace"
-  ],
+  "code_access": ["workspace"],
   "behaviour": [
     {
       "id": "BEH-01",
@@ -753,12 +751,8 @@ Wave 1 builds the screens and BFF routes after the API routes exist. Task TSK-W1
       "id": "SDC-01",
       "kind": "interface",
       "disposition": "spec-only",
-      "refs": [
-        "CTR-01"
-      ],
-      "resolves": [
-        "GRI-01"
-      ],
+      "refs": ["CTR-01"],
+      "resolves": ["GRI-01"],
       "decision": "The pay screen calls a BFF route, and the BFF calls POST /api/v1/plans/{plan_id}/pay.",
       "rationale": "Payment details stay in the application.",
       "q": "Q1"
@@ -767,9 +761,7 @@ Wave 1 builds the screens and BFF routes after the API routes exist. Task TSK-W1
       "id": "SDC-02",
       "kind": "interface",
       "disposition": "spec-only",
-      "refs": [
-        "CTR-02"
-      ],
+      "refs": ["CTR-02"],
       "resolves": [],
       "decision": "The meal screens call BFF routes, and the BFF calls the signed meal routes.",
       "rationale": "Every screen reads the same booking states.",
@@ -779,9 +771,7 @@ Wave 1 builds the screens and BFF routes after the API routes exist. Task TSK-W1
       "id": "SDC-03",
       "kind": "data-model",
       "disposition": "spec-only",
-      "refs": [
-        "REQ-34"
-      ],
+      "refs": ["REQ-34"],
       "resolves": [],
       "decision": "Keep the existing session token and send it on every BFF call.",
       "rationale": "The status route already reads the session token.",
@@ -791,12 +781,8 @@ Wave 1 builds the screens and BFF routes after the API routes exist. Task TSK-W1
       "id": "SDC-04",
       "kind": "test-policy",
       "disposition": "spec-only",
-      "refs": [
-        "REQ-34"
-      ],
-      "resolves": [
-        "GRI-02"
-      ],
+      "refs": ["REQ-34"],
+      "resolves": ["GRI-02"],
       "decision": "Add vitest acceptance tests for each in-scope requirement.",
       "rationale": "Current tests do not cover the meal screens."
     }
@@ -804,699 +790,351 @@ Wave 1 builds the screens and BFF routes after the API routes exist. Task TSK-W1
   "traces": [
     {
       "req": "REQ-01",
-      "behaviour": [
-        "BEH-01"
-      ],
-      "tasks": [
-        "TSK-W1-01"
-      ],
-      "acceptance": [
-        "ACT-01"
-      ]
+      "behaviour": ["BEH-01"],
+      "tasks": ["TSK-W1-01"],
+      "acceptance": ["ACT-01"]
     },
     {
       "req": "REQ-02",
-      "behaviour": [
-        "BEH-02"
-      ],
-      "tasks": [
-        "TSK-W1-01"
-      ],
-      "acceptance": [
-        "ACT-02"
-      ]
+      "behaviour": ["BEH-02"],
+      "tasks": ["TSK-W1-01"],
+      "acceptance": ["ACT-02"]
     },
     {
       "req": "REQ-03",
-      "behaviour": [
-        "BEH-03"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-03"
-      ]
+      "behaviour": ["BEH-03"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-03"]
     },
     {
       "req": "REQ-04",
-      "behaviour": [
-        "BEH-04"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-04"
-      ]
+      "behaviour": ["BEH-04"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-04"]
     },
     {
       "req": "REQ-05",
-      "behaviour": [
-        "BEH-05"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-05"
-      ]
+      "behaviour": ["BEH-05"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-05"]
     },
     {
       "req": "REQ-06",
-      "behaviour": [
-        "BEH-06"
-      ],
-      "tasks": [
-        "TSK-W1-03"
-      ],
-      "acceptance": [
-        "ACT-06"
-      ]
+      "behaviour": ["BEH-06"],
+      "tasks": ["TSK-W1-03"],
+      "acceptance": ["ACT-06"]
     },
     {
       "req": "REQ-07",
-      "behaviour": [
-        "BEH-07"
-      ],
-      "tasks": [
-        "TSK-W1-03"
-      ],
-      "acceptance": [
-        "ACT-07"
-      ]
+      "behaviour": ["BEH-07"],
+      "tasks": ["TSK-W1-03"],
+      "acceptance": ["ACT-07"]
     },
     {
       "req": "REQ-08",
-      "behaviour": [
-        "BEH-08"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-08"
-      ]
+      "behaviour": ["BEH-08"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-08"]
     },
     {
       "req": "REQ-09",
-      "behaviour": [
-        "BEH-09"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-09"
-      ]
+      "behaviour": ["BEH-09"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-09"]
     },
     {
       "req": "REQ-10",
-      "behaviour": [
-        "BEH-10"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-10"
-      ]
+      "behaviour": ["BEH-10"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-10"]
     },
     {
       "req": "REQ-11",
-      "behaviour": [
-        "BEH-11"
-      ],
-      "tasks": [
-        "TSK-W1-04"
-      ],
-      "acceptance": [
-        "ACT-11"
-      ]
+      "behaviour": ["BEH-11"],
+      "tasks": ["TSK-W1-04"],
+      "acceptance": ["ACT-11"]
     },
     {
       "req": "REQ-12",
-      "behaviour": [
-        "BEH-12"
-      ],
-      "tasks": [
-        "TSK-W1-04"
-      ],
-      "acceptance": [
-        "ACT-12"
-      ]
+      "behaviour": ["BEH-12"],
+      "tasks": ["TSK-W1-04"],
+      "acceptance": ["ACT-12"]
     },
     {
       "req": "REQ-13",
-      "behaviour": [
-        "BEH-13"
-      ],
-      "tasks": [
-        "TSK-W1-01"
-      ],
-      "acceptance": [
-        "ACT-13"
-      ]
+      "behaviour": ["BEH-13"],
+      "tasks": ["TSK-W1-01"],
+      "acceptance": ["ACT-13"]
     },
     {
       "req": "REQ-14",
-      "behaviour": [
-        "BEH-14"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-14"
-      ]
+      "behaviour": ["BEH-14"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-14"]
     },
     {
       "req": "REQ-15",
-      "behaviour": [
-        "BEH-15"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-15"
-      ]
+      "behaviour": ["BEH-15"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-15"]
     },
     {
       "req": "REQ-16",
-      "behaviour": [
-        "BEH-16"
-      ],
-      "tasks": [
-        "TSK-W1-04"
-      ],
-      "acceptance": [
-        "ACT-16"
-      ]
+      "behaviour": ["BEH-16"],
+      "tasks": ["TSK-W1-04"],
+      "acceptance": ["ACT-16"]
     },
     {
       "req": "REQ-17",
-      "behaviour": [
-        "BEH-17"
-      ],
-      "tasks": [
-        "TSK-W1-01"
-      ],
-      "acceptance": [
-        "ACT-17"
-      ]
+      "behaviour": ["BEH-17"],
+      "tasks": ["TSK-W1-01"],
+      "acceptance": ["ACT-17"]
     },
     {
       "req": "REQ-18",
-      "behaviour": [
-        "BEH-18"
-      ],
-      "tasks": [
-        "TSK-W1-01"
-      ],
-      "acceptance": [
-        "ACT-18"
-      ]
+      "behaviour": ["BEH-18"],
+      "tasks": ["TSK-W1-01"],
+      "acceptance": ["ACT-18"]
     },
     {
       "req": "REQ-19",
-      "behaviour": [
-        "BEH-19"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-19"
-      ]
+      "behaviour": ["BEH-19"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-19"]
     },
     {
       "req": "REQ-20",
-      "behaviour": [
-        "BEH-20"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-20"
-      ]
+      "behaviour": ["BEH-20"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-20"]
     },
     {
       "req": "REQ-21",
-      "behaviour": [
-        "BEH-21"
-      ],
-      "tasks": [
-        "TSK-W1-03"
-      ],
-      "acceptance": [
-        "ACT-21"
-      ]
+      "behaviour": ["BEH-21"],
+      "tasks": ["TSK-W1-03"],
+      "acceptance": ["ACT-21"]
     },
     {
       "req": "REQ-22",
-      "behaviour": [
-        "BEH-22"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-22"
-      ]
+      "behaviour": ["BEH-22"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-22"]
     },
     {
       "req": "REQ-23",
-      "behaviour": [
-        "BEH-23"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-23"
-      ]
+      "behaviour": ["BEH-23"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-23"]
     },
     {
       "req": "REQ-24",
-      "behaviour": [
-        "BEH-24"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-24"
-      ]
+      "behaviour": ["BEH-24"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-24"]
     },
     {
       "req": "REQ-25",
-      "behaviour": [
-        "BEH-25"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-25"
-      ]
+      "behaviour": ["BEH-25"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-25"]
     },
     {
       "req": "REQ-26",
-      "behaviour": [
-        "BEH-26"
-      ],
-      "tasks": [
-        "TSK-W1-04"
-      ],
-      "acceptance": [
-        "ACT-26"
-      ]
+      "behaviour": ["BEH-26"],
+      "tasks": ["TSK-W1-04"],
+      "acceptance": ["ACT-26"]
     },
     {
       "req": "REQ-27",
-      "behaviour": [
-        "BEH-27"
-      ],
-      "tasks": [
-        "TSK-W1-04"
-      ],
-      "acceptance": [
-        "ACT-27"
-      ]
+      "behaviour": ["BEH-27"],
+      "tasks": ["TSK-W1-04"],
+      "acceptance": ["ACT-27"]
     },
     {
       "req": "REQ-28",
-      "behaviour": [
-        "BEH-28"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-28"
-      ]
+      "behaviour": ["BEH-28"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-28"]
     },
     {
       "req": "REQ-29",
-      "behaviour": [
-        "BEH-29"
-      ],
-      "tasks": [
-        "TSK-W1-03"
-      ],
-      "acceptance": [
-        "ACT-29"
-      ]
+      "behaviour": ["BEH-29"],
+      "tasks": ["TSK-W1-03"],
+      "acceptance": ["ACT-29"]
     },
     {
       "req": "REQ-30",
-      "behaviour": [
-        "BEH-30"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-30"
-      ]
+      "behaviour": ["BEH-30"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-30"]
     },
     {
       "req": "REQ-31",
-      "behaviour": [
-        "BEH-31"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-31"
-      ]
+      "behaviour": ["BEH-31"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-31"]
     },
     {
       "req": "REQ-32",
-      "behaviour": [
-        "BEH-32"
-      ],
-      "tasks": [
-        "TSK-W1-04"
-      ],
-      "acceptance": [
-        "ACT-32"
-      ]
+      "behaviour": ["BEH-32"],
+      "tasks": ["TSK-W1-04"],
+      "acceptance": ["ACT-32"]
     },
     {
       "req": "REQ-33",
-      "behaviour": [
-        "BEH-33"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-33"
-      ]
+      "behaviour": ["BEH-33"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-33"]
     },
     {
       "req": "REQ-34",
-      "behaviour": [
-        "BEH-34"
-      ],
-      "tasks": [
-        "TSK-W1-01"
-      ],
-      "acceptance": [
-        "ACT-34"
-      ]
+      "behaviour": ["BEH-34"],
+      "tasks": ["TSK-W1-01"],
+      "acceptance": ["ACT-34"]
     },
     {
       "req": "REQ-35",
-      "behaviour": [
-        "BEH-35"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-35"
-      ]
+      "behaviour": ["BEH-35"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-35"]
     },
     {
       "req": "REQ-36",
-      "behaviour": [
-        "BEH-36"
-      ],
-      "tasks": [
-        "TSK-W1-04"
-      ],
-      "acceptance": [
-        "ACT-36"
-      ]
+      "behaviour": ["BEH-36"],
+      "tasks": ["TSK-W1-04"],
+      "acceptance": ["ACT-36"]
     },
     {
       "req": "REQ-37",
-      "behaviour": [
-        "BEH-37"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-37"
-      ]
+      "behaviour": ["BEH-37"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-37"]
     },
     {
       "req": "REQ-38",
-      "behaviour": [
-        "BEH-38"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-38"
-      ]
+      "behaviour": ["BEH-38"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-38"]
     },
     {
       "req": "REQ-39",
-      "behaviour": [
-        "BEH-39"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-39"
-      ]
+      "behaviour": ["BEH-39"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-39"]
     },
     {
       "req": "REQ-40",
-      "behaviour": [
-        "BEH-40"
-      ],
-      "tasks": [
-        "TSK-W1-04"
-      ],
-      "acceptance": [
-        "ACT-40"
-      ]
+      "behaviour": ["BEH-40"],
+      "tasks": ["TSK-W1-04"],
+      "acceptance": ["ACT-40"]
     },
     {
       "req": "REQ-41",
-      "behaviour": [
-        "BEH-41"
-      ],
-      "tasks": [
-        "TSK-W1-04"
-      ],
-      "acceptance": [
-        "ACT-41"
-      ]
+      "behaviour": ["BEH-41"],
+      "tasks": ["TSK-W1-04"],
+      "acceptance": ["ACT-41"]
     },
     {
       "req": "REQ-42",
-      "behaviour": [
-        "BEH-42"
-      ],
-      "tasks": [
-        "TSK-W1-04"
-      ],
-      "acceptance": [
-        "ACT-42"
-      ]
+      "behaviour": ["BEH-42"],
+      "tasks": ["TSK-W1-04"],
+      "acceptance": ["ACT-42"]
     },
     {
       "req": "REQ-43",
-      "behaviour": [
-        "BEH-43"
-      ],
-      "tasks": [
-        "TSK-W1-01"
-      ],
-      "acceptance": [
-        "ACT-43"
-      ]
+      "behaviour": ["BEH-43"],
+      "tasks": ["TSK-W1-01"],
+      "acceptance": ["ACT-43"]
     },
     {
       "req": "REQ-44",
-      "behaviour": [
-        "BEH-44"
-      ],
-      "tasks": [
-        "TSK-W1-01"
-      ],
-      "acceptance": [
-        "ACT-44"
-      ]
+      "behaviour": ["BEH-44"],
+      "tasks": ["TSK-W1-01"],
+      "acceptance": ["ACT-44"]
     },
     {
       "req": "REQ-45",
-      "behaviour": [
-        "BEH-45"
-      ],
-      "tasks": [
-        "TSK-W1-01"
-      ],
-      "acceptance": [
-        "ACT-45"
-      ]
+      "behaviour": ["BEH-45"],
+      "tasks": ["TSK-W1-01"],
+      "acceptance": ["ACT-45"]
     },
     {
       "req": "REQ-46",
-      "behaviour": [
-        "BEH-46"
-      ],
-      "tasks": [
-        "TSK-W1-01"
-      ],
-      "acceptance": [
-        "ACT-46"
-      ]
+      "behaviour": ["BEH-46"],
+      "tasks": ["TSK-W1-01"],
+      "acceptance": ["ACT-46"]
     },
     {
       "req": "REQ-47",
-      "behaviour": [
-        "BEH-47"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-47"
-      ]
+      "behaviour": ["BEH-47"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-47"]
     },
     {
       "req": "REQ-48",
-      "behaviour": [
-        "BEH-48"
-      ],
-      "tasks": [
-        "TSK-W1-03"
-      ],
-      "acceptance": [
-        "ACT-48"
-      ]
+      "behaviour": ["BEH-48"],
+      "tasks": ["TSK-W1-03"],
+      "acceptance": ["ACT-48"]
     },
     {
       "req": "REQ-49",
-      "behaviour": [
-        "BEH-49"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-49"
-      ]
+      "behaviour": ["BEH-49"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-49"]
     },
     {
       "req": "REQ-50",
-      "behaviour": [
-        "BEH-50"
-      ],
-      "tasks": [
-        "TSK-W1-02"
-      ],
-      "acceptance": [
-        "ACT-50"
-      ]
+      "behaviour": ["BEH-50"],
+      "tasks": ["TSK-W1-02"],
+      "acceptance": ["ACT-50"]
     },
     {
       "req": "REQ-51",
-      "behaviour": [
-        "BEH-51"
-      ],
-      "tasks": [
-        "TSK-W1-04"
-      ],
-      "acceptance": [
-        "ACT-51"
-      ]
+      "behaviour": ["BEH-51"],
+      "tasks": ["TSK-W1-04"],
+      "acceptance": ["ACT-51"]
     },
     {
       "req": "REQ-52",
-      "behaviour": [
-        "BEH-52"
-      ],
-      "tasks": [
-        "TSK-W1-04"
-      ],
-      "acceptance": [
-        "ACT-52"
-      ]
+      "behaviour": ["BEH-52"],
+      "tasks": ["TSK-W1-04"],
+      "acceptance": ["ACT-52"]
     },
     {
       "req": "REQ-53",
-      "behaviour": [
-        "BEH-53"
-      ],
-      "tasks": [
-        "TSK-W1-04"
-      ],
-      "acceptance": [
-        "ACT-53"
-      ]
+      "behaviour": ["BEH-53"],
+      "tasks": ["TSK-W1-04"],
+      "acceptance": ["ACT-53"]
     },
     {
       "req": "REQ-54",
-      "behaviour": [
-        "BEH-54"
-      ],
-      "tasks": [
-        "TSK-W1-04"
-      ],
-      "acceptance": [
-        "ACT-54"
-      ]
+      "behaviour": ["BEH-54"],
+      "tasks": ["TSK-W1-04"],
+      "acceptance": ["ACT-54"]
     },
     {
       "req": "REQ-55",
-      "behaviour": [
-        "BEH-55"
-      ],
-      "tasks": [
-        "TSK-W1-04"
-      ],
-      "acceptance": [
-        "ACT-55"
-      ]
+      "behaviour": ["BEH-55"],
+      "tasks": ["TSK-W1-04"],
+      "acceptance": ["ACT-55"]
     },
     {
       "req": "REQ-56",
-      "behaviour": [
-        "BEH-56"
-      ],
-      "tasks": [
-        "TSK-W1-04"
-      ],
-      "acceptance": [
-        "ACT-56"
-      ]
+      "behaviour": ["BEH-56"],
+      "tasks": ["TSK-W1-04"],
+      "acceptance": ["ACT-56"]
     },
     {
       "req": "REQ-57",
-      "behaviour": [
-        "BEH-57"
-      ],
-      "tasks": [
-        "TSK-W1-04"
-      ],
-      "acceptance": [
-        "ACT-57"
-      ]
+      "behaviour": ["BEH-57"],
+      "tasks": ["TSK-W1-04"],
+      "acceptance": ["ACT-57"]
     },
     {
       "req": "REQ-58",
-      "behaviour": [
-        "BEH-58"
-      ],
-      "tasks": [
-        "TSK-W1-04"
-      ],
-      "acceptance": [
-        "ACT-58"
-      ]
+      "behaviour": ["BEH-58"],
+      "tasks": ["TSK-W1-04"],
+      "acceptance": ["ACT-58"]
     }
   ],
   "handoff": {
@@ -1513,9 +1151,7 @@ Wave 1 builds the screens and BFF routes after the API routes exist. Task TSK-W1
         "answer": "A \u2014 Confirm the web spec with no change."
       }
     ],
-    "comments": [
-      "The gap sweep found nothing. The owner confirms the review."
-    ]
+    "comments": ["The gap sweep found nothing. The owner confirms the review."]
   }
 }
 ```
