@@ -1502,6 +1502,20 @@ Wave 1 builds the screens and BFF routes after the API routes exist. Task TSK-W1
   "handoff": {
     "stage": "write-spec",
     "outcome": "pass"
+  },
+  "review": {
+    "cycle": 1,
+    "status": "resolved",
+    "entries": [
+      {
+        "q": "Q1",
+        "from": "review spec-gaps confirm",
+        "answer": "A \u2014 Confirm the web spec with no change."
+      }
+    ],
+    "comments": [
+      "The gap sweep found nothing. The owner confirms the review."
+    ]
   }
 }
 ```
