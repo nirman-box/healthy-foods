@@ -9,3 +9,6 @@ package-lock.json
 
 # prayog work-manifest is JSON; prettier must not rewrite it as YAML
 docs/spec/**/manifest.yaml
+# task and closeout papers carry JSON manifests that prettier would reflow
+docs/spec/**/tasks/*.md
+docs/spec/**/closeout/**
