@@ -4,7 +4,7 @@ import PlanPage from "@/app/plan/page";
 import LoginPage from "@/app/(auth)/login/page";
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
   usePathname: () => "/plan",
 }));

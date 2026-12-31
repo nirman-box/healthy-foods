@@ -2,13 +2,23 @@
 
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/app-shell";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PHOTO_CHOICES, formatSlot, menuFor } from "@/lib/menu";
 
 type Order = { meal_id: string; status: string; name: string };
-type Meal = { catalog_id: string; name: string };
+type Meal = {
+  catalog_id: string;
+  name: string;
+  slot?: string;
+  kcal?: number | null;
+  price?: number | null;
+  tag?: string | null;
+  image?: string | null;
+};
 type Payment = { plan_id: string; payment: string; email: string | null };
 type Counts = {
   booked: number;
@@ -19,6 +29,7 @@ type Counts = {
 };
 
 const TABS = ["Meals", "Orders", "Payments", "Team", "Settings"] as const;
+const SLOTS = ["2027-01-02T12:00:00Z", "2027-01-03T12:00:00Z", "2027-01-04T19:00:00Z"];
 
 export default function AdminPage() {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Orders");
@@ -30,6 +41,10 @@ export default function AdminPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [mealName, setMealName] = useState("millet bowl");
   const [slot, setSlot] = useState("2027-01-02T12:00:00Z");
+  const [kcal, setKcal] = useState("540");
+  const [price, setPrice] = useState("189");
+  const [tag, setTag] = useState("Veg");
+  const [image, setImage] = useState("/food/millet-bowl.jpg");
   const [hours, setHours] = useState("24");
   const [userEmail, setUserEmail] = useState("");
   const [userPassword, setUserPassword] = useState("");
@@ -50,7 +65,8 @@ export default function AdminPage() {
     setMeals(mealBody.meals ?? []);
     const countBody = await fetch("/api/admin/counts").then((res) => res.json());
     setCounts(countBody);
-    const payBody = await fetch("/api/admin/payments").then((res) => res.json());
+    const payRes = await fetch("/api/admin/payments");
+    const payBody = await payRes.json().catch(() => ({}));
     setPayments(payBody.payments ?? []);
     setMessage(orderBody.message ?? null);
   }
@@ -63,7 +79,14 @@ export default function AdminPage() {
     const res = await fetch("/api/admin/meals", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name: mealName, slot }),
+      body: JSON.stringify({
+        name: mealName,
+        slot,
+        kcal: Number(kcal),
+        price: Number(price),
+        tag,
+        image,
+      }),
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -128,7 +151,7 @@ export default function AdminPage() {
           ["Orders", orders.length],
           ["Records", counts?.records ?? "—"],
         ].map(([label, value]) => (
-          <Card key={String(label)} className="p-4">
+          <Card key={String(label)} className="p-4 shadow-[var(--shadow-card)]">
             <p className="text-sm text-muted-foreground">{label}</p>
             <p className="text-2xl font-extrabold">{value}</p>
           </Card>
@@ -155,13 +178,23 @@ export default function AdminPage() {
       </div>
 
       {tab === "Orders" ? (
-        <Card>
-          <h2 className="text-lg font-bold">Orders</h2>
-          {orders.length === 0 ? <p>There are no orders yet.</p> : null}
-          <ul className="mt-3 space-y-2">
+        <Card className="overflow-hidden p-0">
+          <div className="border-b border-border px-5 py-4">
+            <h2 className="text-lg font-bold">Orders</h2>
+          </div>
+          {orders.length === 0 && !message ? (
+            <p className="px-5 py-4">There are no orders yet.</p>
+          ) : null}
+          <ul>
             {orders.map((order) => (
-              <li key={order.meal_id} className="rounded-xl bg-muted px-3 py-2">
-                {order.name} · {order.status}
+              <li
+                key={order.meal_id}
+                className="flex items-center justify-between gap-3 border-b border-border px-5 py-3 last:border-0"
+              >
+                <span className="font-semibold capitalize">
+                  {order.name} · {order.status}
+                </span>
+                <Badge tone={order.status === "delivered" ? "ok" : "warn"}>{order.status}</Badge>
               </li>
             ))}
           </ul>
@@ -169,31 +202,94 @@ export default function AdminPage() {
       ) : null}
 
       {tab === "Meals" ? (
-        <Card className="space-y-3">
-          <h2 className="text-lg font-bold">Meals</h2>
-          {meals.length === 0 ? <p>There are no meals yet.</p> : null}
-          <ul className="space-y-2">
-            {meals.map((meal) => (
-              <li key={meal.catalog_id} className="flex items-center justify-between gap-3">
-                <span className="capitalize">{meal.name}</span>
-                <Button
+        <div className="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="space-y-3">
+            <h2 className="text-lg font-bold">Meals</h2>
+            {meals.length === 0 ? <p>There are no meals yet.</p> : null}
+            {meals.map((meal) => {
+              const meta = menuFor(meal.name, meal);
+              return (
+                <Card key={meal.catalog_id} className="flex gap-4 p-3 shadow-[var(--shadow-card)]">
+                  <img src={meta.image} alt="" className="h-20 w-20 rounded-xl object-cover" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="font-extrabold capitalize">{meal.name}</p>
+                      <Badge tone="ok">{meta.tag}</Badge>
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      {meta.kcal} kcal · {meta.price}
+                      {meal.slot ? ` · ${formatSlot(meal.slot)}` : ""}
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="mt-2"
+                      onClick={() => void removeMeal(meal.catalog_id)}
+                    >
+                      Remove meal
+                    </Button>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+          <Card className="space-y-3 shadow-[var(--shadow-card)]">
+            <h2 className="text-lg font-bold">Add a meal</h2>
+            <p className="text-sm text-muted-foreground">
+              Photo, kcal, price, and diet tag are saved on the meal. The menu card reads those
+              values. A meal saved with only a name uses the house values for that name.
+            </p>
+            <Label htmlFor="meal">Meal name</Label>
+            <Input id="meal" value={mealName} onChange={(e) => setMealName(e.target.value)} />
+            <p className="text-sm font-medium">Slot</p>
+            <div className="flex flex-wrap gap-2">
+              {SLOTS.map((option) => (
+                <button
+                  key={option}
                   type="button"
-                  variant="outline"
-                  onClick={() => void removeMeal(meal.catalog_id)}
+                  className={`rounded-full px-3 py-2 text-sm font-semibold ${slot === option ? "bg-brand text-white" : "bg-muted"}`}
+                  onClick={() => setSlot(option)}
                 >
-                  Remove meal
-                </Button>
-              </li>
-            ))}
-          </ul>
-          <Label htmlFor="meal">Meal name</Label>
-          <Input id="meal" value={mealName} onChange={(e) => setMealName(e.target.value)} />
-          <Label htmlFor="slot">Slot</Label>
-          <Input id="slot" value={slot} onChange={(e) => setSlot(e.target.value)} />
-          <Button type="button" onClick={() => void createMeal()}>
-            Create meal
-          </Button>
-        </Card>
+                  {formatSlot(option)}
+                </button>
+              ))}
+            </div>
+            <Label htmlFor="kcal">kcal</Label>
+            <Input id="kcal" value={kcal} onChange={(e) => setKcal(e.target.value)} />
+            <Label htmlFor="price">Price (₹)</Label>
+            <Input id="price" value={price} onChange={(e) => setPrice(e.target.value)} />
+            <p className="text-sm font-medium">Diet tag</p>
+            <div className="flex flex-wrap gap-2">
+              {["Veg", "Vegan"].map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  className={`rounded-full px-3 py-2 text-sm font-semibold ${tag === option ? "bg-brand text-white" : "bg-muted"}`}
+                  onClick={() => setTag(option)}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+            <p className="text-sm font-medium">Photo</p>
+            <div className="grid grid-cols-2 gap-2">
+              {PHOTO_CHOICES.map((choice) => (
+                <button
+                  key={choice.image}
+                  type="button"
+                  className={`overflow-hidden rounded-xl border ${image === choice.image ? "border-brand" : "border-border"}`}
+                  onClick={() => setImage(choice.image)}
+                >
+                  <img src={choice.image} alt={choice.label} className="h-16 w-full object-cover" />
+                  <span className="block px-2 py-1 text-xs font-semibold">{choice.label}</span>
+                </button>
+              ))}
+            </div>
+            <Button type="button" onClick={() => void createMeal()}>
+              Create meal
+            </Button>
+          </Card>
+        </div>
       ) : null}
 
       {tab === "Payments" ? (
@@ -201,8 +297,13 @@ export default function AdminPage() {
           <h2 className="text-lg font-bold">Payments</h2>
           <ul className="mt-3 space-y-2">
             {payments.map((payment) => (
-              <li key={payment.plan_id}>
-                {payment.email} · {payment.payment}
+              <li key={payment.plan_id} className="flex items-center justify-between gap-3">
+                <span>
+                  {payment.email} · {payment.payment}
+                </span>
+                <Badge tone={payment.payment === "accepted" ? "ok" : "warn"}>
+                  {payment.payment}
+                </Badge>
               </li>
             ))}
           </ul>
@@ -214,7 +315,7 @@ export default function AdminPage() {
       ) : null}
 
       {tab === "Team" ? (
-        <Card className="grid gap-2">
+        <Card className="grid gap-3 shadow-[var(--shadow-card)]">
           <h2 className="text-lg font-bold">Add kitchen or delivery account</h2>
           <Label htmlFor="user-email">Account email</Label>
           <Input id="user-email" value={userEmail} onChange={(e) => setUserEmail(e.target.value)} />
@@ -225,10 +326,23 @@ export default function AdminPage() {
             value={userPassword}
             onChange={(e) => setUserPassword(e.target.value)}
           />
-          <Label htmlFor="user-role">Role</Label>
+          <p className="text-sm font-medium">Role</p>
+          <div className="flex gap-2">
+            {["kitchen", "delivery"].map((option) => (
+              <button
+                key={option}
+                type="button"
+                className={`rounded-full px-3 py-2 text-sm font-semibold ${userRole === option ? "bg-brand text-white" : "bg-muted"}`}
+                onClick={() => setUserRole(option)}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
           <select
             id="user-role"
-            className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm"
+            className="sr-only"
+            aria-label="Role"
             value={userRole}
             onChange={(e) => setUserRole(e.target.value)}
           >
@@ -242,7 +356,8 @@ export default function AdminPage() {
       ) : null}
 
       {tab === "Settings" ? (
-        <Card className="grid gap-2">
+        <Card className="grid gap-3 shadow-[var(--shadow-card)]">
+          <h2 className="text-lg font-bold">Cancel timeline</h2>
           <Label htmlFor="hours">Cancel timeline hours</Label>
           <Input id="hours" value={hours} onChange={(e) => setHours(e.target.value)} />
           <Button type="button" onClick={() => void saveTimeline()}>
@@ -251,7 +366,11 @@ export default function AdminPage() {
         </Card>
       ) : null}
 
-      {message ? <p className="mt-4 text-sm font-semibold">{message}</p> : null}
+      {message ? (
+        <p className="mt-4 rounded-xl bg-brand-muted px-4 py-3 text-sm font-semibold text-brand">
+          {message}
+        </p>
+      ) : null}
     </AppShell>
   );
 }

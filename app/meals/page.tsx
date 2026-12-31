@@ -9,7 +9,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatSlot, menuFor } from "@/lib/menu";
 
-type CatalogMeal = { catalog_id: string; name: string; slot: string };
+type CatalogMeal = {
+  catalog_id: string;
+  name: string;
+  slot: string;
+  kcal?: number | null;
+  price?: number | null;
+  tag?: string | null;
+  image?: string | null;
+};
 type Meal = {
   meal_id: string;
   name: string;
@@ -98,7 +106,7 @@ export default function MealsPage() {
       ) : null}
       <div className="grid gap-4 md:grid-cols-2">
         {catalog.map((item) => {
-          const meta = menuFor(item.name);
+          const meta = menuFor(item.name, item);
           const selected = catalogId === item.catalog_id;
           return (
             <Card key={item.catalog_id} className="overflow-hidden p-0 shadow-[var(--shadow-card)]">

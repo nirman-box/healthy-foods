@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ClipboardList, Home, Shield, Soup, Wallet } from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
 import { cn } from "@/lib/utils";
 
 type Session = { email?: string; role?: string };
@@ -30,27 +31,33 @@ export function AppShell({ title, children }: { title: string; children: React.R
   ].filter((link) => link.show);
 
   return (
-    <div className="min-h-screen bg-background pb-20 md:pb-0">
+    <div className="min-h-screen bg-background pb-28 md:pb-0">
       <header className="sticky top-0 z-20 border-b border-border bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-          <Link href="/plan" className="text-lg font-extrabold tracking-tight text-brand">
-            Healthy Foods
+          <Link
+            href={role === "kitchen" ? "/kitchen" : role === "delivery" ? "/delivery" : "/plan"}
+          >
+            <BrandMark />
           </Link>
-          <nav className="hidden items-center gap-1 md:flex">
-            {links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  "rounded-full px-3 py-2 text-sm font-semibold",
-                  pathname === link.href
-                    ? "bg-brand text-white"
-                    : "text-foreground hover:bg-brand-muted",
-                )}
-              >
-                {link.label}
-              </Link>
-            ))}
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+            {links.map((link) => {
+              const Icon = link.icon;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold",
+                    pathname === link.href
+                      ? "bg-brand text-white"
+                      : "text-foreground hover:bg-brand-muted",
+                  )}
+                >
+                  <Icon size={16} />
+                  {link.label}
+                </Link>
+              );
+            })}
           </nav>
           <div className="flex items-center gap-3">
             <span className="hidden max-w-40 truncate text-sm text-muted-foreground sm:inline">
@@ -58,7 +65,7 @@ export function AppShell({ title, children }: { title: string; children: React.R
             </span>
             <button
               type="button"
-              className="text-sm font-semibold text-brand"
+              className="rounded-full border border-border px-3 py-2 text-sm font-semibold text-brand"
               onClick={() => {
                 void fetch("/api/auth/logout", { method: "POST" }).then(() => {
                   window.location.href = "/login";
@@ -74,7 +81,10 @@ export function AppShell({ title, children }: { title: string; children: React.R
         <h1 className="mb-4 text-3xl font-extrabold tracking-tight">{title}</h1>
         {children}
       </main>
-      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface md:hidden">
+      <nav
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface md:hidden"
+        aria-label="Mobile"
+      >
         <div className="mx-auto flex max-w-5xl justify-around px-2 py-2">
           {links.map((link) => {
             const Icon = link.icon;
@@ -83,8 +93,8 @@ export function AppShell({ title, children }: { title: string; children: React.R
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "flex min-w-14 flex-col items-center gap-1 rounded-xl px-2 py-1 text-xs font-semibold",
-                  pathname === link.href ? "text-brand" : "text-muted-foreground",
+                  "flex min-h-12 min-w-14 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1 text-xs font-semibold",
+                  pathname === link.href ? "bg-brand-muted text-brand" : "text-muted-foreground",
                 )}
               >
                 <Icon size={20} />
