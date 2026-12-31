@@ -158,22 +158,19 @@ export default function AdminPage() {
     <AppShell title="Admin">
       <div className="mb-4 grid gap-3 sm:grid-cols-4">
         {[
-          [ShoppingBag, "Booked", counts?.booked ?? "—"],
-          [PackageCheck, "Delivered", counts?.delivered ?? "—"],
-          [ClipboardList, "Orders", orders.length],
-          [Utensils, "Records", counts?.records ?? "—"],
-        ].map(([Icon, label, value]) => {
-          const StatIcon = Icon as typeof ShoppingBag;
-          return (
-            <Card key={String(label)} className="p-4 shadow-[var(--shadow-card)]">
-              <div className="flex items-center gap-2 text-brand">
-                <StatIcon size={16} />
-                <p className="text-sm text-muted-foreground">{label}</p>
-              </div>
-              <p className="mt-2 text-2xl font-extrabold">{value}</p>
-            </Card>
-          );
-        })}
+          { Icon: ShoppingBag, label: "Booked", value: counts?.booked ?? "—" },
+          { Icon: PackageCheck, label: "Delivered", value: counts?.delivered ?? "—" },
+          { Icon: ClipboardList, label: "Orders", value: orders.length },
+          { Icon: Utensils, label: "Records", value: counts?.records ?? "—" },
+        ].map(({ Icon, label, value }) => (
+          <Card key={label} className="p-4 shadow-[var(--shadow-card)]">
+            <div className="flex items-center gap-2 text-brand">
+              <Icon size={16} />
+              <p className="text-sm text-muted-foreground">{label}</p>
+            </div>
+            <p className="mt-2 text-2xl font-extrabold">{value}</p>
+          </Card>
+        ))}
       </div>
       {counts ? (
         <p className="mb-4 text-sm text-muted-foreground">
