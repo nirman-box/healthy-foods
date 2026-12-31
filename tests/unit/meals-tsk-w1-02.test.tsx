@@ -365,4 +365,77 @@ describe("TSK-W1-02 meal screens", () => {
     showMeals([{ ...booked, status: "ready", missed: true }]);
     expect(await screen.findByText(/missed/)).toBeTruthy();
   });
+
+  it("test_issue_29_book_confirms_and_updates_list", async () => {
+    const fetchMock = vi.fn((input: RequestInfo, init?: RequestInit) => {
+      if (String(input) === "/api/catalog") return json({ meals: [catalog] });
+      if (String(input) === "/api/auth/me") return json({ role: "subscriber" });
+      if (String(input) === "/api/meals" && init?.method === "POST") {
+        return json({ meal_id: "meal-7", status: "booked", name: "millet bowl" });
+      }
+      return json({
+        meals: fetchMock.mock.calls.some((call) => call[1]?.method === "POST") ? [booked] : [],
+        message: null,
+      });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(<MealsPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Book meal" }));
+    expect(await screen.findByText(/millet bowl is booked/)).toBeTruthy();
+    expect(screen.getAllByText(/booked/).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/No meals booked yet/)).toBeNull();
+  });
+
+  it("test_issue_30_delivery_skeleton_before_dropoff", async () => {
+    let releaseDrop: (value: Response) => void = () => undefined;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: RequestInfo) => {
+        if (String(input).startsWith("/api/drop-off/")) {
+          return new Promise<Response>((resolve) => {
+            releaseDrop = resolve;
+          });
+        }
+        if (String(input) === "/api/auth/me") return json({ role: "delivery" });
+        return json({ meals: [{ ...booked, status: "ready" }], message: null });
+      }),
+    );
+    render(<DeliveryPage />);
+    expect(await screen.findByText(/Still working/)).toBeTruthy();
+    expect(screen.queryByText(/Drop-off not saved/)).toBeNull();
+    releaseDrop(
+      new Response(JSON.stringify({ address: "12 Lake Road", pin: "560001" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    expect(await screen.findByText(/12 Lake Road/)).toBeTruthy();
+    expect(screen.queryByText(/Drop-off not saved/)).toBeNull();
+  });
+
+  it("test_issue_31_menu_hides_duplicate_quinoa", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: RequestInfo) => {
+        if (String(input) === "/api/catalog") {
+          return json({
+            meals: [
+              { catalog_id: "q1", name: "quinoa salad", slot: booked.slot },
+              { catalog_id: "q2", name: "quinoa salad", slot: booked.slot },
+            ],
+          });
+        }
+        if (String(input) === "/api/auth/me") return json({ role: "subscriber" });
+        return json({ meals: [], message: null });
+      }),
+    );
+    render(<MealsPage />);
+    expect(await screen.findAllByRole("button", { name: "Book meal" })).toHaveLength(1);
+  });
+
+  it("test_issue_32_dropoff_form_is_styled", async () => {
+    showMeals([]);
+    expect(await screen.findByRole("heading", { name: "Drop-off" })).toBeTruthy();
+    expect(screen.getByLabelText("Drop-off address")).toBeTruthy();
+  });
 });

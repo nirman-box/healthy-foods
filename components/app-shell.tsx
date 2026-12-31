@@ -33,7 +33,7 @@ export function AppShell({ title, children }: { title: string; children: React.R
   return (
     <div className="min-h-screen bg-background pb-28 md:pb-0">
       <header className="sticky top-0 z-20 border-b border-border bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           <Link
             href={role === "kitchen" ? "/kitchen" : role === "delivery" ? "/delivery" : "/plan"}
           >
@@ -77,7 +77,7 @@ export function AppShell({ title, children }: { title: string; children: React.R
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-6">
+      <main className="mx-auto max-w-6xl px-4 py-6">
         <h1 className="mb-4 text-3xl font-extrabold tracking-tight">{title}</h1>
         {children}
       </main>
@@ -85,7 +85,7 @@ export function AppShell({ title, children }: { title: string; children: React.R
         className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface md:hidden"
         aria-label="Mobile"
       >
-        <div className="mx-auto flex max-w-5xl justify-around px-2 py-2">
+        <div className="mx-auto flex max-w-6xl justify-around px-2 py-2">
           {links.map((link) => {
             const Icon = link.icon;
             return (

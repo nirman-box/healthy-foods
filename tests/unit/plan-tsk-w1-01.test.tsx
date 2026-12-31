@@ -32,7 +32,7 @@ describe("TSK-W1-01 plan screens", () => {
       }),
     );
     render(<PlanPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Start plan" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Start plan" }));
     await waitFor(() => expect(screen.getByText(/is active/)).toBeTruthy());
   });
 
@@ -65,18 +65,24 @@ describe("TSK-W1-01 plan screens", () => {
       }),
     );
     render(<PlanPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Pause plan" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Pause plan" }));
     await waitFor(() => expect(screen.getByText(/is paused/)).toBeTruthy());
   });
 
   it("test_tcs_013_plan_wait", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(() => new Promise(() => undefined)),
+      vi.fn((input: RequestInfo, init?: RequestInit) => {
+        if (String(input) === "/api/plans" && init?.method === "POST") {
+          return new Promise(() => undefined);
+        }
+        if (String(input) === "/api/auth/me") return json({ role: "subscriber" });
+        return json({}, 404);
+      }),
     );
     render(<PlanPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Start plan" }));
-    expect(screen.getByText(/Still working/)).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: "Start plan" }));
+    expect(await screen.findByText(/Still working/)).toBeTruthy();
   });
 
   it("test_tcs_017_plan_change_refused", async () => {
@@ -85,17 +91,22 @@ describe("TSK-W1-01 plan screens", () => {
       vi.fn(() => json({ detail: "refused" }, 403)),
     );
     render(<PlanPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Start plan" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Start plan" }));
     await waitFor(() => expect(screen.getByText(/did not finish/)).toBeTruthy());
   });
 
   it("test_tcs_018_plan_save_failed", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(() => json({ detail: "failed" }, 503)),
+      vi.fn((input: RequestInfo, init?: RequestInit) => {
+        if (String(input) === "/api/plans" && init?.method === "POST") {
+          return json({ detail: "failed" }, 503);
+        }
+        return json({}, 404);
+      }),
     );
     render(<PlanPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Start plan" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Start plan" }));
     await waitFor(() => expect(screen.getByText(/Try again/)).toBeTruthy());
   });
 
@@ -116,7 +127,7 @@ describe("TSK-W1-01 plan screens", () => {
       }),
     );
     render(<PlanPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Skip week" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Skip week" }));
     await waitFor(() => expect(screen.getAllByText(/Skipped 2026-W01/).length).toBeGreaterThan(0));
   });
 
@@ -131,7 +142,7 @@ describe("TSK-W1-01 plan screens", () => {
       }),
     );
     render(<PlanPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Save diet" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Save diet" }));
     await waitFor(() => expect(screen.getByText(/Diet: vegetarian/)).toBeTruthy());
   });
 
@@ -147,7 +158,7 @@ describe("TSK-W1-01 plan screens", () => {
       }),
     );
     render(<PlanPage />);
-    fireEvent.click(screen.getByRole("button", { name: "Save diet" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Save diet" }));
     await waitFor(() => expect(screen.getByText(/Diet: vegetarian/)).toBeTruthy());
     fireEvent.click(screen.getByRole("button", { name: "Pause plan" }));
     await waitFor(() => expect(screen.getByText(/did not finish/)).toBeTruthy());
@@ -164,5 +175,27 @@ describe("TSK-W1-01 plan screens", () => {
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "wrong" } });
     fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
     await waitFor(() => expect(screen.getByText(/Sign-in did not succeed/)).toBeTruthy());
+  });
+
+  it("test_issue_32_plan_loading_and_empty_states", async () => {
+    let release: (value: Response) => void = () => undefined;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: RequestInfo) => {
+        if (String(input) === "/api/auth/me") return json({ role: "subscriber" });
+        return new Promise<Response>((resolve) => {
+          release = resolve;
+        });
+      }),
+    );
+    render(<PlanPage />);
+    expect(await screen.findByText(/Loading your plan/)).toBeTruthy();
+    expect(screen.queryByText(/No plan yet/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Pause plan" })).toBeNull();
+    release(new Response(JSON.stringify({ detail: "no plan" }), { status: 404 }));
+    expect(await screen.findByText(/No plan yet/)).toBeTruthy();
+    expect(screen.queryByText(/Loading your plan/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Pause plan" })).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: "Skip week" })).toHaveProperty("disabled", true);
   });
 });

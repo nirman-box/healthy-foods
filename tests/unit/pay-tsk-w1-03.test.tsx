@@ -47,9 +47,21 @@ describe("TSK-W1-03 pay screen", () => {
       }),
     );
     render(<PayPage />);
-    await screen.findByRole("button", { name: "Pay with failure" });
-    fireEvent.click(screen.getByRole("button", { name: "Pay with failure" }));
+    await screen.findByRole("button", { name: "Pay" });
+    expect(screen.queryByRole("button", { name: "Pay with failure" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Pay" }));
     await waitFor(() => expect(screen.getByText(/plan is unpaid/)).toBeTruthy());
+  });
+
+  it("test_issue_28_checkout_hides_failure_control", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => json({ id: "plan-100", payment: "unpaid" })),
+    );
+    render(<PayPage />);
+    await screen.findByRole("button", { name: "Pay" });
+    expect(screen.queryByText(/Pay with failure/)).toBeNull();
+    expect(screen.getByText(/Order summary/)).toBeTruthy();
   });
 
   it("test_tcs_021_pay_wait", async () => {
