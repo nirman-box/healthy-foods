@@ -1,5 +1,5 @@
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AdminPage from "@/app/admin/page";
 import DeliveryPage from "@/app/delivery/page";
 import KitchenPage from "@/app/kitchen/page";
@@ -26,6 +26,13 @@ const booked = {
 describe("round 4b screen stability", () => {
   beforeEach(() => {
     cleanup();
+    clearScreenCache();
+    vi.unstubAllGlobals();
+  });
+
+  afterEach(async () => {
+    cleanup();
+    await Promise.resolve();
     clearScreenCache();
     vi.unstubAllGlobals();
   });
@@ -84,13 +91,33 @@ describe("round 4b screen stability", () => {
       payments: [],
       counts: { booked: 3, cancelled: 0, delivered: 0, missing: [], records: 3 },
     });
+    const pending: Array<(value: Response) => void> = [];
     vi.stubGlobal(
       "fetch",
-      vi.fn(() => new Promise(() => undefined)),
+      vi.fn(
+        () =>
+          new Promise<Response>((resolve) => {
+            pending.push(resolve);
+          }),
+      ),
     );
     render(<AdminPage />);
     expect(screen.getByText(/quinoa salad/)).toBeTruthy();
     expect(screen.queryByText(/Still working/)).toBeNull();
     expect(screen.queryByText(/Loading the dashboard/)).toBeNull();
+    for (const release of pending) {
+      release(
+        new Response(
+          JSON.stringify({
+            orders: [{ meal_id: "meal-7", name: "quinoa salad", status: "ready" }],
+            meals: [],
+            payments: [],
+            counts: { booked: 3, cancelled: 0, delivered: 0, missing: [], records: 3 },
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        ),
+      );
+    }
+    await waitFor(() => expect(screen.getByText(/quinoa salad/)).toBeTruthy());
   });
 });
