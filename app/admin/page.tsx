@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -27,6 +28,9 @@ export default function AdminPage() {
   const [mealName, setMealName] = useState("millet bowl");
   const [slot, setSlot] = useState("2027-01-02T12:00:00Z");
   const [hours, setHours] = useState("24");
+  const [userEmail, setUserEmail] = useState("");
+  const [userPassword, setUserPassword] = useState("");
+  const [userRole, setUserRole] = useState("kitchen");
 
   async function load() {
     setMessage("Still working. Stay on this step.");
@@ -90,15 +94,28 @@ export default function AdminPage() {
     setMessage(`Cancel timeline is ${hours} hours`);
   }
 
+  async function addUser() {
+    const res = await fetch("/api/admin/users", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: userEmail, password: userPassword, role: userRole }),
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setMessage(typeof body.detail === "string" ? body.detail : "That did not finish. Try again.");
+      return;
+    }
+    setMessage(`Added ${body.email} as ${body.role}`);
+  }
+
   async function slice() {
     const body = await fetch("/api/admin/metrics?status=booked").then((res) => res.json());
     setMetrics(`Booked slice: ${body.count}. Records kept: ${body.records_kept}`);
   }
 
   return (
-    <main className="mx-auto max-w-2xl p-6">
+    <AppShell title="Admin">
       <Card>
-        <h1 className="mb-4 text-xl font-semibold">Admin</h1>
         <h2 className="font-medium">Orders</h2>
         {orders.length === 0 ? <p>There are no orders yet.</p> : null}
         <ul>
@@ -143,6 +160,31 @@ export default function AdminPage() {
             Save timeline
           </Button>
         </div>
+        <div className="mt-3 grid gap-2">
+          <h2 className="font-medium">Add kitchen or delivery account</h2>
+          <Label htmlFor="user-email">Account email</Label>
+          <Input id="user-email" value={userEmail} onChange={(e) => setUserEmail(e.target.value)} />
+          <Label htmlFor="user-password">Account password</Label>
+          <Input
+            id="user-password"
+            type="password"
+            value={userPassword}
+            onChange={(e) => setUserPassword(e.target.value)}
+          />
+          <Label htmlFor="user-role">Role</Label>
+          <select
+            id="user-role"
+            className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm"
+            value={userRole}
+            onChange={(e) => setUserRole(e.target.value)}
+          >
+            <option value="kitchen">kitchen</option>
+            <option value="delivery">delivery</option>
+          </select>
+          <Button type="button" onClick={() => void addUser()}>
+            Add account
+          </Button>
+        </div>
         <h2 className="mt-4 font-medium">Payments</h2>
         <ul>
           {payments.map((payment) => (
@@ -157,6 +199,6 @@ export default function AdminPage() {
         {metrics ? <p>{metrics}</p> : null}
         {message ? <p className="mt-4 text-sm">{message}</p> : null}
       </Card>
-    </main>
+    </AppShell>
   );
 }
