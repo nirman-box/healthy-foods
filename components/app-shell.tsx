@@ -52,9 +52,22 @@ export function AppShell({ title, children }: { title: string; children: React.R
               </Link>
             ))}
           </nav>
-          <span className="hidden max-w-40 truncate text-sm text-muted-foreground sm:inline">
-            {session?.email ?? ""}
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="hidden max-w-40 truncate text-sm text-muted-foreground sm:inline">
+              {session?.email ?? ""}
+            </span>
+            <button
+              type="button"
+              className="text-sm font-semibold text-brand"
+              onClick={() => {
+                void fetch("/api/auth/logout", { method: "POST" }).then(() => {
+                  window.location.href = "/login";
+                });
+              }}
+            >
+              Sign out
+            </button>
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-6">
