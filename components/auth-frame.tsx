@@ -17,13 +17,13 @@ export function AuthFrame({
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-brand/75" />
+        <div className="absolute inset-0 bg-gradient-to-t from-brand via-brand/40 to-transparent" />
         <div className="relative flex h-full flex-col justify-end p-10 text-white">
           <BrandMark light />
           <h2 className="mt-8 max-w-sm text-4xl font-extrabold leading-tight">
             Fresh bowls, booked for the week.
           </h2>
-          <p className="mt-3 max-w-sm text-white/90">
+          <p className="mt-3 max-w-sm text-base font-semibold text-white">
             Pause, skip, or book the next slot from one plan.
           </p>
         </div>

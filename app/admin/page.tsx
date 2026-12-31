@@ -170,7 +170,10 @@ export default function AdminPage() {
             key={item}
             type="button"
             className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === item ? "bg-brand text-white" : "bg-surface"}`}
-            onClick={() => setTab(item)}
+            onClick={() => {
+              setTab(item);
+              setMessage(null);
+            }}
           >
             {item}
           </button>
