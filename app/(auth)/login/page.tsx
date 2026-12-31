@@ -35,11 +35,10 @@ function LoginForm() {
       body: JSON.stringify({ email, password }),
     });
     if (!res.ok) {
-      const body = await res.json().catch(() => null);
-      setError(body?.error ?? t("errors.invalidCredentials"));
+      setError("Sign-in did not succeed. You are not signed in. You can try signing in again.");
       return;
     }
-    router.push(params.get("next") ?? "/");
+    router.push(params.get("next") ?? "/plan");
   }
 
   return (
@@ -72,6 +71,9 @@ function LoginForm() {
             {t("login.submit")}
           </Button>
         </form>
+        <p className="mt-4 text-sm">
+          <a href="/signup">Sign up</a>
+        </p>
       </Card>
     </main>
   );

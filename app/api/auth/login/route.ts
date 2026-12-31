@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
     token = devStubToken(body.email);
     logger.warn("dev-stub login issued — replace AUTH_MODE before production");
   } else {
-    const res = await upstreamFetch("/v1/auth/login", {
+    const res = await upstreamFetch("/api/v1/auth/login", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ email: body.email, password: body.password }),
@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
       return bffError(mapUpstreamStatus(res.status), "auth.errors.invalidCredentials");
     }
     const data = await res.json();
-    token = data.access_token;
+    token = data.token ?? data.access_token;
   }
 
   const response = NextResponse.json({ ok: true });
