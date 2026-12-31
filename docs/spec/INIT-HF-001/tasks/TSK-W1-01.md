@@ -38,16 +38,28 @@ Task-scope: add the sign-up and plan screens and the BFF routes they call. Files
   "branch": "initiative/INIT-HF-001-TSK-W1-01",
   "base": "feature/INIT-HF-001",
   "cases": [
-    {"case": "TCS-001", "test": "tests/unit/plan-tsk-w1-01.test.tsx::test_tcs_001_start_plan"},
-    {"case": "TCS-002", "test": "tests/unit/plan-tsk-w1-01.test.tsx::test_tcs_002_pause_plan"},
-    {"case": "TCS-013", "test": "tests/unit/plan-tsk-w1-01.test.tsx::test_tcs_013_plan_wait"},
-    {"case": "TCS-017", "test": "tests/unit/plan-tsk-w1-01.test.tsx::test_tcs_017_plan_change_refused"},
-    {"case": "TCS-018", "test": "tests/unit/plan-tsk-w1-01.test.tsx::test_tcs_018_plan_save_failed"},
-    {"case": "TCS-034", "test": "tests/unit/plan-tsk-w1-01.test.tsx::test_tcs_034_signup_and_signin"},
-    {"case": "TCS-043", "test": "tests/unit/plan-tsk-w1-01.test.tsx::test_tcs_043_skip_week"},
-    {"case": "TCS-044", "test": "tests/unit/plan-tsk-w1-01.test.tsx::test_tcs_044_diet_profile"},
-    {"case": "TCS-045", "test": "tests/unit/plan-tsk-w1-01.test.tsx::test_tcs_045_diet_saved_pause_failed"},
-    {"case": "TCS-046", "test": "tests/unit/plan-tsk-w1-01.test.tsx::test_tcs_046_failed_signin"}
+    { "case": "TCS-001", "test": "tests/unit/plan-tsk-w1-01.test.tsx::test_tcs_001_start_plan" },
+    { "case": "TCS-002", "test": "tests/unit/plan-tsk-w1-01.test.tsx::test_tcs_002_pause_plan" },
+    { "case": "TCS-013", "test": "tests/unit/plan-tsk-w1-01.test.tsx::test_tcs_013_plan_wait" },
+    {
+      "case": "TCS-017",
+      "test": "tests/unit/plan-tsk-w1-01.test.tsx::test_tcs_017_plan_change_refused"
+    },
+    {
+      "case": "TCS-018",
+      "test": "tests/unit/plan-tsk-w1-01.test.tsx::test_tcs_018_plan_save_failed"
+    },
+    {
+      "case": "TCS-034",
+      "test": "tests/unit/plan-tsk-w1-01.test.tsx::test_tcs_034_signup_and_signin"
+    },
+    { "case": "TCS-043", "test": "tests/unit/plan-tsk-w1-01.test.tsx::test_tcs_043_skip_week" },
+    { "case": "TCS-044", "test": "tests/unit/plan-tsk-w1-01.test.tsx::test_tcs_044_diet_profile" },
+    {
+      "case": "TCS-045",
+      "test": "tests/unit/plan-tsk-w1-01.test.tsx::test_tcs_045_diet_saved_pause_failed"
+    },
+    { "case": "TCS-046", "test": "tests/unit/plan-tsk-w1-01.test.tsx::test_tcs_046_failed_signin" }
   ],
   "files": [
     "app/(auth)/login/page.tsx",
