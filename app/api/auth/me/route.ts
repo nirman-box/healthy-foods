@@ -10,6 +10,7 @@ export async function GET() {
   return NextResponse.json({
     sub: session.sub,
     email: session.email,
+    role: session.role,
     tenantId: session.tenant_id,
     expiresAt: session.exp,
   });

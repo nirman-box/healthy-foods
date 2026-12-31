@@ -18,7 +18,10 @@ type Counts = {
   records: number;
 };
 
+const TABS = ["Meals", "Orders", "Payments", "Team", "Settings"] as const;
+
 export default function AdminPage() {
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Orders");
   const [orders, setOrders] = useState<Order[]>([]);
   const [meals, setMeals] = useState<Meal[]>([]);
   const [payments, setPayments] = useState<Payment[]>([]);
@@ -49,7 +52,7 @@ export default function AdminPage() {
     setCounts(countBody);
     const payBody = await fetch("/api/admin/payments").then((res) => res.json());
     setPayments(payBody.payments ?? []);
-    setMessage(orderBody.message ?? mealBody.message ?? null);
+    setMessage(orderBody.message ?? null);
   }
 
   useEffect(() => {
@@ -67,6 +70,9 @@ export default function AdminPage() {
       setMessage(typeof body.detail === "string" ? body.detail : "That did not finish. Try again.");
       return;
     }
+    setMeals((current) =>
+      current.some((meal) => meal.catalog_id === body.catalog_id) ? current : [...current, body],
+    );
     await load();
   }
 
@@ -115,36 +121,71 @@ export default function AdminPage() {
 
   return (
     <AppShell title="Admin">
-      <Card>
-        <h2 className="font-medium">Orders</h2>
-        {orders.length === 0 ? <p>There are no orders yet.</p> : null}
-        <ul>
-          {orders.map((order) => (
-            <li key={order.meal_id}>
-              {order.name} · {order.status}
-            </li>
-          ))}
-        </ul>
-        {counts ? (
-          <p>
-            Counts booked {counts.booked}, cancelled {counts.cancelled ?? "missing"}, delivered{" "}
-            {counts.delivered}. Records {counts.records}.
-            {counts.missing?.length ? ` Missing: ${counts.missing.join(", ")}` : ""}
-          </p>
-        ) : null}
-        <h2 className="mt-4 font-medium">Meals</h2>
-        {meals.length === 0 ? <p>There are no meals yet.</p> : null}
-        <ul>
-          {meals.map((meal) => (
-            <li key={meal.catalog_id}>
-              {meal.name}{" "}
-              <Button type="button" onClick={() => void removeMeal(meal.catalog_id)}>
-                Remove meal
-              </Button>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-3 grid gap-2">
+      <div className="mb-4 grid gap-3 sm:grid-cols-4">
+        {[
+          ["Booked", counts?.booked ?? "—"],
+          ["Delivered", counts?.delivered ?? "—"],
+          ["Orders", orders.length],
+          ["Records", counts?.records ?? "—"],
+        ].map(([label, value]) => (
+          <Card key={String(label)} className="p-4">
+            <p className="text-sm text-muted-foreground">{label}</p>
+            <p className="text-2xl font-extrabold">{value}</p>
+          </Card>
+        ))}
+      </div>
+      {counts ? (
+        <p className="mb-4 text-sm text-muted-foreground">
+          Counts booked {counts.booked}, cancelled {counts.cancelled ?? "missing"}, delivered{" "}
+          {counts.delivered}. Records {counts.records}.
+          {counts.missing?.length ? ` Missing: ${counts.missing.join(", ")}` : ""}
+        </p>
+      ) : null}
+      <div className="mb-4 flex flex-wrap gap-2">
+        {TABS.map((item) => (
+          <button
+            key={item}
+            type="button"
+            className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === item ? "bg-brand text-white" : "bg-surface"}`}
+            onClick={() => setTab(item)}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+
+      {tab === "Orders" ? (
+        <Card>
+          <h2 className="text-lg font-bold">Orders</h2>
+          {orders.length === 0 ? <p>There are no orders yet.</p> : null}
+          <ul className="mt-3 space-y-2">
+            {orders.map((order) => (
+              <li key={order.meal_id} className="rounded-xl bg-muted px-3 py-2">
+                {order.name} · {order.status}
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
+
+      {tab === "Meals" ? (
+        <Card className="space-y-3">
+          <h2 className="text-lg font-bold">Meals</h2>
+          {meals.length === 0 ? <p>There are no meals yet.</p> : null}
+          <ul className="space-y-2">
+            {meals.map((meal) => (
+              <li key={meal.catalog_id} className="flex items-center justify-between gap-3">
+                <span className="capitalize">{meal.name}</span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => void removeMeal(meal.catalog_id)}
+                >
+                  Remove meal
+                </Button>
+              </li>
+            ))}
+          </ul>
           <Label htmlFor="meal">Meal name</Label>
           <Input id="meal" value={mealName} onChange={(e) => setMealName(e.target.value)} />
           <Label htmlFor="slot">Slot</Label>
@@ -152,16 +193,29 @@ export default function AdminPage() {
           <Button type="button" onClick={() => void createMeal()}>
             Create meal
           </Button>
-        </div>
-        <div className="mt-3 grid gap-2">
-          <Label htmlFor="hours">Cancel timeline hours</Label>
-          <Input id="hours" value={hours} onChange={(e) => setHours(e.target.value)} />
-          <Button type="button" onClick={() => void saveTimeline()}>
-            Save timeline
+        </Card>
+      ) : null}
+
+      {tab === "Payments" ? (
+        <Card>
+          <h2 className="text-lg font-bold">Payments</h2>
+          <ul className="mt-3 space-y-2">
+            {payments.map((payment) => (
+              <li key={payment.plan_id}>
+                {payment.email} · {payment.payment}
+              </li>
+            ))}
+          </ul>
+          <Button type="button" className="mt-4" onClick={() => void slice()}>
+            Slice booked
           </Button>
-        </div>
-        <div className="mt-3 grid gap-2">
-          <h2 className="font-medium">Add kitchen or delivery account</h2>
+          {metrics ? <p className="mt-2">{metrics}</p> : null}
+        </Card>
+      ) : null}
+
+      {tab === "Team" ? (
+        <Card className="grid gap-2">
+          <h2 className="text-lg font-bold">Add kitchen or delivery account</h2>
           <Label htmlFor="user-email">Account email</Label>
           <Input id="user-email" value={userEmail} onChange={(e) => setUserEmail(e.target.value)} />
           <Label htmlFor="user-password">Account password</Label>
@@ -174,7 +228,7 @@ export default function AdminPage() {
           <Label htmlFor="user-role">Role</Label>
           <select
             id="user-role"
-            className="w-full rounded-md border border-border bg-surface px-3 py-2 text-sm"
+            className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm"
             value={userRole}
             onChange={(e) => setUserRole(e.target.value)}
           >
@@ -184,21 +238,20 @@ export default function AdminPage() {
           <Button type="button" onClick={() => void addUser()}>
             Add account
           </Button>
-        </div>
-        <h2 className="mt-4 font-medium">Payments</h2>
-        <ul>
-          {payments.map((payment) => (
-            <li key={payment.plan_id}>
-              {payment.email} · {payment.payment}
-            </li>
-          ))}
-        </ul>
-        <Button type="button" onClick={() => void slice()}>
-          Slice booked
-        </Button>
-        {metrics ? <p>{metrics}</p> : null}
-        {message ? <p className="mt-4 text-sm">{message}</p> : null}
-      </Card>
+        </Card>
+      ) : null}
+
+      {tab === "Settings" ? (
+        <Card className="grid gap-2">
+          <Label htmlFor="hours">Cancel timeline hours</Label>
+          <Input id="hours" value={hours} onChange={(e) => setHours(e.target.value)} />
+          <Button type="button" onClick={() => void saveTimeline()}>
+            Save timeline
+          </Button>
+        </Card>
+      ) : null}
+
+      {message ? <p className="mt-4 text-sm font-semibold">{message}</p> : null}
     </AppShell>
   );
 }
