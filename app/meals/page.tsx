@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -77,9 +78,8 @@ export default function MealsPage() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl p-6">
+    <AppShell title="Meals">
       <Card>
-        <h1 className="mb-4 text-xl font-semibold">Meals</h1>
         <div className="mb-4 grid gap-2">
           <Label htmlFor="catalog">Meal id</Label>
           <Input id="catalog" value={catalogId} onChange={(e) => setCatalogId(e.target.value)} />
@@ -125,6 +125,6 @@ export default function MealsPage() {
         </div>
         {message ? <p className="mt-4 text-sm">{message}</p> : null}
       </Card>
-    </main>
+    </AppShell>
   );
 }

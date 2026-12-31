@@ -20,7 +20,7 @@ export default async function SystemStatusPage() {
         <h2 className="mb-4 font-medium text-ink-muted">{t("system.status.title")}</h2>
         <dl className="grid grid-cols-[12rem_1fr] gap-y-3 text-sm">
           <dt className="text-ink-muted">{t("system.status.signedInAs")}</dt>
-          <dd>{String(session?.email ?? "—")}</dd>
+          <dd>{String(session?.email ?? session?.sub ?? "—")}</dd>
 
           <dt className="text-ink-muted">{t("system.status.session")}</dt>
           <dd>

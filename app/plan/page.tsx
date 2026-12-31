@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -47,6 +48,15 @@ export default function PlanPage() {
     setPlan(await res.json());
   }
 
+  async function resume() {
+    const res = await fetch("/api/plans/resume", { method: "POST" });
+    if (!res.ok) {
+      setMessage("That did not finish. Try again.");
+      return;
+    }
+    setPlan(await res.json());
+  }
+
   async function saveDiet() {
     const res = await fetch("/api/plans/diet", {
       method: "POST",
@@ -74,9 +84,8 @@ export default function PlanPage() {
   }
 
   return (
-    <main className="mx-auto max-w-lg p-6">
+    <AppShell title="Your plan">
       <Card>
-        <h1 className="mb-4 text-xl font-semibold">Plan</h1>
         {plan ? (
           <p>
             {plan.name} is {plan.status}
@@ -93,6 +102,9 @@ export default function PlanPage() {
           <Button type="button" onClick={() => void pause()}>
             Pause plan
           </Button>
+          <Button type="button" variant="outline" onClick={() => void resume()}>
+            Resume plan
+          </Button>
         </div>
         <div className="mt-4 space-y-2">
           <Label htmlFor="diet">Diet profile</Label>
@@ -108,8 +120,8 @@ export default function PlanPage() {
             Skip week
           </Button>
         </div>
-        {message ? <p className="mt-4 text-sm">{message}</p> : null}
+        {message ? <p className="mt-4 text-sm text-warm">{message}</p> : null}
       </Card>
-    </main>
+    </AppShell>
   );
 }
