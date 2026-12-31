@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { formatSlot, menuFor } from "@/lib/menu";
+import { fetchWithin, MSG_11, MSG_12, SAVE_WAIT_MS } from "@/lib/wait";
 
 type Meal = { meal_id: string; name: string; slot: string; status: string };
 
@@ -30,10 +31,15 @@ export default function KitchenPage() {
   }, []);
 
   async function act(mealId: string, action: string) {
-    const res = await fetch(`/api/meals/${mealId}/${action}`, { method: "POST" });
+    setMessage(MSG_11);
+    const res = await fetchWithin(
+      `/api/meals/${mealId}/${action}`,
+      { method: "POST" },
+      SAVE_WAIT_MS,
+    );
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
-      setMessage(typeof body.detail === "string" ? body.detail : "That did not finish. Try again.");
+      setMessage(typeof body.detail === "string" ? body.detail : MSG_12);
       return;
     }
     await load();
@@ -46,7 +52,7 @@ export default function KitchenPage() {
           <p className="font-semibold">{message}</p>
         </Card>
       ) : null}
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {meals.map((meal) => {
           const meta = menuFor(meal.name);
           return (
@@ -58,6 +64,9 @@ export default function KitchenPage() {
                   <Badge tone={meal.status === "ready" ? "ok" : "warn"}>{meal.status}</Badge>
                 </div>
                 <p className="text-sm text-muted-foreground">{formatSlot(meal.slot)}</p>
+                <p className="text-xs font-semibold text-muted-foreground">
+                  Order {meal.meal_id.slice(0, 8)}
+                </p>
                 {meal.status === "booked" ? (
                   <div className="flex flex-wrap gap-2">
                     <Button type="button" onClick={() => void act(meal.meal_id, "ready")}>

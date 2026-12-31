@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { MapPin } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { LoadingState, SkeletonBlock } from "@/components/loading-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { uniqueCatalog } from "@/lib/catalog";
 import { formatSlot, menuFor } from "@/lib/menu";
+import { fetchWithin, MSG_11, MSG_12, SAVE_WAIT_MS } from "@/lib/wait";
 
 type CatalogMeal = {
   catalog_id: string;
@@ -31,24 +35,27 @@ export default function MealsPage() {
   const [catalog, setCatalog] = useState<CatalogMeal[]>([]);
   const [meals, setMeals] = useState<Meal[]>([]);
   const [message, setMessage] = useState<string | null>(null);
+  const [confirmation, setConfirmation] = useState<string | null>(null);
   const [catalogId, setCatalogId] = useState("");
   const [slot, setSlot] = useState("");
   const [address, setAddress] = useState("12 Lake Road");
   const [pin, setPin] = useState("12.97,77.59");
   const [loading, setLoading] = useState(true);
+  const [savingDrop, setSavingDrop] = useState(false);
+  const [bookingId, setBookingId] = useState<string | null>(null);
 
   async function load() {
-    setMessage("Still working. Stay on this step.");
+    setMessage(MSG_11);
     const [mealRes, catalogRes] = await Promise.all([fetch("/api/meals"), fetch("/api/catalog")]);
     const mealBody = await mealRes.json().catch(() => ({}));
     const catalogBody = await catalogRes.json().catch(() => ({}));
     setLoading(false);
     if (!mealRes.ok) {
-      setMessage(mealBody.detail ?? "That did not finish. Try again.");
+      setMessage(mealBody.detail ?? MSG_12);
       return;
     }
     setMeals(mealBody.meals ?? []);
-    setCatalog(catalogBody.meals ?? []);
+    setCatalog(uniqueCatalog(catalogBody.meals ?? []));
     setMessage(mealBody.message ?? null);
   }
 
@@ -56,38 +63,59 @@ export default function MealsPage() {
     void load();
   }, []);
 
-  async function book(nextCatalog = catalogId, nextSlot = slot) {
-    const res = await fetch("/api/meals", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ catalog_id: nextCatalog, slot: nextSlot }),
-    });
+  async function book(nextCatalog = catalogId, nextSlot = slot, mealName = "") {
+    setBookingId(nextCatalog);
+    setConfirmation(null);
+    setMessage(MSG_11);
+    const res = await fetchWithin(
+      "/api/meals",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ catalog_id: nextCatalog, slot: nextSlot }),
+      },
+      SAVE_WAIT_MS,
+    );
     const body = await res.json().catch(() => ({}));
+    setBookingId(null);
     if (!res.ok) {
-      setMessage(typeof body.detail === "string" ? body.detail : "That did not finish. Try again.");
+      setMessage(typeof body.detail === "string" ? body.detail : MSG_12);
       return;
     }
-    await load();
+    const bookedName = body.name ?? mealName;
+    const mealRes = await fetch("/api/meals");
+    const mealBody = await mealRes.json().catch(() => ({}));
+    if (mealRes.ok) setMeals(mealBody.meals ?? []);
+    setMessage(null);
+    setConfirmation(`${bookedName} is booked. It is in your bookings.`);
   }
 
   async function cancel(mealId: string) {
     const res = await fetch(`/api/meals/${mealId}/cancel`, { method: "POST" });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
-      setMessage(typeof body.detail === "string" ? body.detail : "That did not finish. Try again.");
+      setMessage(typeof body.detail === "string" ? body.detail : MSG_12);
       return;
     }
+    setConfirmation(null);
     await load();
   }
 
   async function saveDropOff() {
-    const res = await fetch("/api/drop-off", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ address, pin }),
-    });
+    setSavingDrop(true);
+    setMessage(MSG_11);
+    const res = await fetchWithin(
+      "/api/drop-off",
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ address, pin }),
+      },
+      SAVE_WAIT_MS,
+    );
+    setSavingDrop(false);
     if (!res.ok) {
-      setMessage("That did not finish. Try again.");
+      setMessage(MSG_12);
       return;
     }
     setMessage(`Drop-off saved: ${address} ${pin}`);
@@ -95,7 +123,15 @@ export default function MealsPage() {
 
   return (
     <AppShell title="Today's menu">
-      {loading ? <p className="mb-4 text-sm text-muted-foreground">Loading the menu.</p> : null}
+      {loading ? (
+        <div className="mb-4 grid gap-4 md:grid-cols-2">
+          <Card className="space-y-3">
+            <SkeletonBlock className="h-40 w-full" />
+            <SkeletonBlock className="h-6 w-2/3" />
+            <LoadingState label="Loading the menu." />
+          </Card>
+        </div>
+      ) : null}
       {catalog.length === 0 && !loading ? (
         <Card className="mb-6">
           <p className="font-semibold">No meals on the menu yet.</p>
@@ -104,7 +140,15 @@ export default function MealsPage() {
           </p>
         </Card>
       ) : null}
-      <div className="grid gap-4 md:grid-cols-2">
+      {confirmation ? (
+        <p
+          className="mb-4 rounded-2xl bg-brand-muted px-4 py-3 text-sm font-semibold text-brand"
+          role="status"
+        >
+          {confirmation}
+        </p>
+      ) : null}
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {catalog.map((item) => {
           const meta = menuFor(item.name, item);
           const selected = catalogId === item.catalog_id;
@@ -134,10 +178,11 @@ export default function MealsPage() {
                 <Button
                   type="button"
                   className="w-full"
+                  disabled={bookingId === item.catalog_id}
                   onClick={() => {
                     setCatalogId(item.catalog_id);
                     setSlot(item.slot);
-                    void book(item.catalog_id, item.slot);
+                    void book(item.catalog_id, item.slot, item.name);
                   }}
                 >
                   Book meal
@@ -148,7 +193,7 @@ export default function MealsPage() {
         })}
       </div>
 
-      <Card className="mt-6">
+      <Card className="mt-6 shadow-[var(--shadow-card)]">
         <h2 className="text-lg font-bold">Your bookings</h2>
         {meals.length === 0 ? (
           <p className="mt-2 text-sm text-muted-foreground">No meals booked yet.</p>
@@ -175,17 +220,30 @@ export default function MealsPage() {
         </ul>
       </Card>
 
-      <Card className="mt-6 grid gap-3">
-        <h2 className="text-lg font-bold">Drop-off</h2>
-        <Label htmlFor="address">Drop-off address</Label>
-        <Input id="address" value={address} onChange={(e) => setAddress(e.target.value)} />
-        <Label htmlFor="pin">Pin</Label>
-        <Input id="pin" value={pin} onChange={(e) => setPin(e.target.value)} />
-        <Button type="button" onClick={() => void saveDropOff()}>
+      <Card className="mt-6 space-y-4 shadow-[var(--shadow-card)]">
+        <div className="flex items-center gap-2">
+          <MapPin size={18} className="text-brand" />
+          <h2 className="text-lg font-bold">Drop-off</h2>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          The delivery list uses this address and pin for the meals you book.
+        </p>
+        <div className="grid gap-3 md:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="address">Drop-off address</Label>
+            <Input id="address" value={address} onChange={(e) => setAddress(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="pin">Pin</Label>
+            <Input id="pin" value={pin} onChange={(e) => setPin(e.target.value)} />
+          </div>
+        </div>
+        <Button type="button" onClick={() => void saveDropOff()} disabled={savingDrop}>
           Save drop-off
         </Button>
+        {savingDrop ? <LoadingState label={MSG_11} /> : null}
       </Card>
-      {message ? <p className="mt-4 text-sm font-semibold">{message}</p> : null}
+      {message && !savingDrop ? <p className="mt-4 text-sm font-semibold">{message}</p> : null}
     </AppShell>
   );
 }
