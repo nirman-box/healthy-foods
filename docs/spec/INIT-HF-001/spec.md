@@ -1156,7 +1156,6 @@ Wave 1 builds the screens and BFF routes after the API routes exist. Task TSK-W1
 }
 ```
 
-
 ## wave-2
 
 Round 2 adds resume, signup role, session email, meal status on kitchen and delivery lists, and the visual system. Task TSK-W2-01 delivers those changes.
