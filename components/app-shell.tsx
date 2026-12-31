@@ -14,10 +14,18 @@ export function AppShell({ title, children }: { title: string; children: React.R
   const [session, setSession] = useState<Session | null>(null);
 
   useEffect(() => {
+    let active = true;
     void fetch("/api/auth/me")
       .then((res) => (res.ok ? res.json() : null))
-      .then((body) => setSession(body))
-      .catch(() => setSession(null));
+      .then((body) => {
+        if (active) setSession(body);
+      })
+      .catch(() => {
+        if (active) setSession(null);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const role = session?.role;

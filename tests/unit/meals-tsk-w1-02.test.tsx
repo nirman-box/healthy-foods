@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import MealsPage from "@/app/meals/page";
 import KitchenPage from "@/app/kitchen/page";
 import DeliveryPage from "@/app/delivery/page";
@@ -28,6 +28,11 @@ describe("TSK-W1-02 meal screens", () => {
   beforeEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+  });
+
+  afterEach(async () => {
+    cleanup();
+    await new Promise((resolve) => setTimeout(resolve, 20));
   });
 
   function showMeals(meals: unknown[], message: string | null = null) {
