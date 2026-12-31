@@ -11,6 +11,7 @@ import { env } from "@/lib/env";
 import { bffError, mapUpstreamStatus } from "@/lib/bff";
 import { createApiLogger } from "@/lib/logging";
 import { upstreamFetch } from "@/lib/upstream-fetch";
+import { decodeJwtPayload } from "@/lib/jwt";
 
 function devStubToken(email: string): string {
   const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
@@ -48,7 +49,8 @@ export async function POST(request: NextRequest) {
     token = data.token ?? data.access_token;
   }
 
-  const response = NextResponse.json({ ok: true });
+  const payload = decodeJwtPayload(token);
+  const response = NextResponse.json({ ok: true, role: payload?.role ?? null });
   response.cookies.set(env.SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",

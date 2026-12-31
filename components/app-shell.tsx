@@ -1,37 +1,109 @@
-import Link from "next/link";
+"use client";
 
-const links = [
-  { href: "/plan", label: "Plan" },
-  { href: "/meals", label: "Meals" },
-  { href: "/pay", label: "Pay" },
-  { href: "/admin", label: "Admin" },
-];
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { ClipboardList, Home, Shield, Soup, Wallet } from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
+import { cn } from "@/lib/utils";
+
+type Session = { email?: string; role?: string };
 
 export function AppShell({ title, children }: { title: string; children: React.ReactNode }) {
+  const pathname = usePathname();
+  const [session, setSession] = useState<Session | null>(null);
+
+  useEffect(() => {
+    void fetch("/api/auth/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body) => setSession(body))
+      .catch(() => setSession(null));
+  }, []);
+
+  const role = session?.role;
+  const links = [
+    { href: "/plan", label: "Home", icon: Home, show: role === "subscriber" || role === "admin" },
+    { href: "/meals", label: "Menu", icon: Soup, show: role === "subscriber" },
+    { href: "/kitchen", label: "Kitchen", icon: ClipboardList, show: role === "kitchen" },
+    { href: "/delivery", label: "Drops", icon: ClipboardList, show: role === "delivery" },
+    { href: "/pay", label: "Pay", icon: Wallet, show: role === "subscriber" },
+    { href: "/admin", label: "Admin", icon: Shield, show: role === "admin" },
+  ].filter((link) => link.show);
+
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-4">
-          <Link href="/plan" className="text-lg font-semibold text-brand">
-            Healthy Foods
+    <div className="min-h-screen bg-background pb-28 md:pb-0">
+      <header className="sticky top-0 z-20 border-b border-border bg-surface/95 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
+          <Link
+            href={role === "kitchen" ? "/kitchen" : role === "delivery" ? "/delivery" : "/plan"}
+          >
+            <BrandMark />
           </Link>
-          <nav className="flex flex-wrap gap-2 text-sm">
-            {links.map((link) => (
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+            {links.map((link) => {
+              const Icon = link.icon;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={cn(
+                    "inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-semibold",
+                    pathname === link.href
+                      ? "bg-brand text-white"
+                      : "text-foreground hover:bg-brand-muted",
+                  )}
+                >
+                  <Icon size={16} />
+                  {link.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="flex items-center gap-3">
+            <span className="hidden max-w-40 truncate text-sm text-muted-foreground sm:inline">
+              {session?.email ?? ""}
+            </span>
+            <button
+              type="button"
+              className="rounded-full border border-border px-3 py-2 text-sm font-semibold text-brand"
+              onClick={() => {
+                void fetch("/api/auth/logout", { method: "POST" }).then(() => {
+                  window.location.href = "/login";
+                });
+              }}
+            >
+              Sign out
+            </button>
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto max-w-5xl px-4 py-6">
+        <h1 className="mb-4 text-3xl font-extrabold tracking-tight">{title}</h1>
+        {children}
+      </main>
+      <nav
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface md:hidden"
+        aria-label="Mobile"
+      >
+        <div className="mx-auto flex max-w-5xl justify-around px-2 py-2">
+          {links.map((link) => {
+            const Icon = link.icon;
+            return (
               <Link
                 key={link.href}
                 href={link.href}
-                className="rounded-full bg-brand-muted px-3 py-1 font-medium text-brand"
+                className={cn(
+                  "flex min-h-12 min-w-14 flex-col items-center justify-center gap-1 rounded-xl px-2 py-1 text-xs font-semibold",
+                  pathname === link.href ? "bg-brand-muted text-brand" : "text-muted-foreground",
+                )}
               >
+                <Icon size={20} />
                 {link.label}
               </Link>
-            ))}
-          </nav>
+            );
+          })}
         </div>
-      </header>
-      <main className="mx-auto max-w-3xl px-4 py-6">
-        <h1 className="mb-4 text-2xl font-semibold tracking-tight">{title}</h1>
-        {children}
-      </main>
+      </nav>
     </div>
   );
 }

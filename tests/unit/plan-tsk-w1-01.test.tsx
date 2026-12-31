@@ -4,8 +4,9 @@ import PlanPage from "@/app/plan/page";
 import LoginPage from "@/app/(auth)/login/page";
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),
+  usePathname: () => "/plan",
 }));
 
 function json(body: unknown, status = 200) {
@@ -32,6 +33,26 @@ describe("TSK-W1-01 plan screens", () => {
     );
     render(<PlanPage />);
     fireEvent.click(screen.getByRole("button", { name: "Start plan" }));
+    await waitFor(() => expect(screen.getByText(/is active/)).toBeTruthy());
+  });
+
+  it("test_resume_shows_active_after_pause", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: RequestInfo) => {
+        if (String(input) === "/api/plans/pause") {
+          return json({ name: "weekly", status: "paused" });
+        }
+        if (String(input) === "/api/plans/resume") {
+          return json({ name: "weekly", status: "active" });
+        }
+        return json({ name: "weekly", status: "active" });
+      }),
+    );
+    render(<PlanPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Pause plan" }));
+    await waitFor(() => expect(screen.getByText(/is paused/)).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Resume plan" }));
     await waitFor(() => expect(screen.getByText(/is active/)).toBeTruthy());
   });
 
@@ -96,7 +117,7 @@ describe("TSK-W1-01 plan screens", () => {
     );
     render(<PlanPage />);
     fireEvent.click(screen.getByRole("button", { name: "Skip week" }));
-    await waitFor(() => expect(screen.getByText(/Skipped 2026-W01/)).toBeTruthy());
+    await waitFor(() => expect(screen.getAllByText(/Skipped 2026-W01/).length).toBeGreaterThan(0));
   });
 
   it("test_tcs_044_diet_profile", async () => {

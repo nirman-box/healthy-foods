@@ -2,6 +2,10 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import PayPage from "@/app/pay/page";
 
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/pay",
+}));
+
 function json(body: unknown, status = 200) {
   return Promise.resolve(
     new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } }),
@@ -23,7 +27,7 @@ describe("TSK-W1-03 pay screen", () => {
       }),
     );
     render(<PayPage />);
-    await screen.findByText(/unpaid/);
+    expect((await screen.findAllByText(/unpaid/)).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: "Pay" }));
     await waitFor(() => expect(screen.getByText(/Payment accepted/)).toBeTruthy());
     expect(screen.getByText(/Plan payment: accepted/)).toBeTruthy();
