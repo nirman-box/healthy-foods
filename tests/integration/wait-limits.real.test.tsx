@@ -162,7 +162,7 @@ describe("real-clock wait limits", () => {
       "fetch",
       vi.fn((input: RequestInfo, init?: RequestInit) => {
         const url = String(input);
-        if (url.includes("/settings") && init?.method === "POST") return hang();
+        if (url.includes("/cancel-timeline") && init?.method === "POST") return hang();
         if (url.startsWith("/api/admin/orders")) return json({ orders: [], message: null });
         if (url.startsWith("/api/admin/meals")) return json({ meals: [], message: null });
         if (url.startsWith("/api/admin/counts")) {
