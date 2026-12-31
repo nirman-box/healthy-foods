@@ -21,11 +21,11 @@ export function AppShell({ title, children }: { title: string; children: React.R
 
   const role = session?.role;
   const links = [
-    { href: "/plan", label: "Home", icon: Home, show: role !== "kitchen" && role !== "delivery" },
-    { href: "/meals", label: "Menu", icon: Soup, show: role === "subscriber" || !role },
+    { href: "/plan", label: "Home", icon: Home, show: role === "subscriber" || role === "admin" },
+    { href: "/meals", label: "Menu", icon: Soup, show: role === "subscriber" },
     { href: "/kitchen", label: "Kitchen", icon: ClipboardList, show: role === "kitchen" },
     { href: "/delivery", label: "Drops", icon: ClipboardList, show: role === "delivery" },
-    { href: "/pay", label: "Pay", icon: Wallet, show: role === "subscriber" || !role },
+    { href: "/pay", label: "Pay", icon: Wallet, show: role === "subscriber" },
     { href: "/admin", label: "Admin", icon: Shield, show: role === "admin" },
   ].filter((link) => link.show);
 
