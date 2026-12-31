@@ -42,9 +42,10 @@ function LoginForm() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center">
+    <main className="flex min-h-screen items-center justify-center bg-background px-4">
       <Card className="w-full max-w-sm">
-        <h1 className="mb-6 text-xl font-semibold">{t("login.title")}</h1>
+        <p className="mb-2 text-sm font-semibold text-brand">Healthy Foods</p>
+        <h1 className="mb-6 text-2xl font-semibold">{t("login.title")}</h1>
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="space-y-1">
             <Label htmlFor="email">{t("login.emailLabel")}</Label>
@@ -72,7 +73,9 @@ function LoginForm() {
           </Button>
         </form>
         <p className="mt-4 text-sm">
-          <a href="/signup">Sign up</a>
+          <a className="font-medium text-brand" href="/signup">
+            Sign up
+          </a>
         </p>
       </Card>
     </main>

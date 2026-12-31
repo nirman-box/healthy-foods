@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AppShell } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -40,9 +41,8 @@ export default function PayPage() {
   }
 
   return (
-    <main className="mx-auto max-w-lg p-6">
+    <AppShell title="Pay for your plan">
       <Card>
-        <h1 className="mb-4 text-xl font-semibold">Pay</h1>
         <p>Plan payment: {plan?.payment ?? "unpaid"}</p>
         <div className="mt-4 flex gap-2">
           <Button type="button" onClick={() => void pay()}>
@@ -54,6 +54,6 @@ export default function PayPage() {
         </div>
         {message ? <p className="mt-4 text-sm">{message}</p> : null}
       </Card>
-    </main>
+    </AppShell>
   );
 }

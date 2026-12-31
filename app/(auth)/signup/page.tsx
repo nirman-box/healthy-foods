@@ -28,9 +28,10 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center">
+    <main className="flex min-h-screen items-center justify-center bg-background px-4">
       <Card className="w-full max-w-sm">
-        <h1 className="mb-6 text-xl font-semibold">Sign up</h1>
+        <p className="mb-2 text-sm font-semibold text-brand">Healthy Foods</p>
+        <h1 className="mb-6 text-2xl font-semibold">Sign up</h1>
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="space-y-1">
             <Label htmlFor="email">Email</Label>
