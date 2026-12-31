@@ -2,3 +2,6 @@ prayog-skills
 node_modules
 .next
 package-lock.json
+.github/prayog
+.github/workflows/prayog.yml
+.harness
