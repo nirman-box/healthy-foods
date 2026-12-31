@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AdminPage from "@/app/admin/page";
+import { clearScreenCache } from "@/lib/screen-cache";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/admin",
@@ -57,6 +58,7 @@ function stub(overrides: Record<string, unknown> = {}) {
 describe("TSK-W1-04 admin screens", () => {
   beforeEach(() => {
     cleanup();
+    clearScreenCache();
     vi.unstubAllGlobals();
   });
 
@@ -86,9 +88,13 @@ describe("TSK-W1-04 admin screens", () => {
   });
 
   it("test_tcs_027_admin_wait", async () => {
-    stub();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise(() => undefined)),
+    );
     render(<AdminPage />);
-    expect(await screen.findByText(/Still working/)).toBeTruthy();
+    expect(await screen.findByText(/Loading the dashboard/)).toBeTruthy();
+    expect(screen.queryByText(/Still working/)).toBeNull();
   });
 
   it("test_tcs_032_orders_refused", async () => {
@@ -208,7 +214,19 @@ describe("TSK-W1-04 admin screens", () => {
 
   it("test_tcs_058_create_wait", async () => {
     stub();
+    const original = globalThis.fetch;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((input: RequestInfo, init?: RequestInit) => {
+        if (String(input).startsWith("/api/admin/meals") && init?.method === "POST") {
+          return new Promise(() => undefined);
+        }
+        return original(input, init);
+      }),
+    );
     render(<AdminPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Meals" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Create meal" }));
     expect(await screen.findByText(/Still working/)).toBeTruthy();
   });
 });

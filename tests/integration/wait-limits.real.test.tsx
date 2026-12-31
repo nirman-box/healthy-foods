@@ -28,11 +28,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function expectTimeout(limitMs: number) {
+async function expectTimeout(limitMs: number, pattern = /That did not finish/) {
   const started = Date.now();
   const deadline = started + limitMs + 5_000;
   while (Date.now() < deadline) {
-    if (screen.queryByText(/That did not finish/)) {
+    if (screen.queryByText(pattern)) {
       return { started, ended: Date.now(), elapsedMs: Date.now() - started };
     }
     await new Promise((resolve) => setTimeout(resolve, 250));
@@ -180,7 +180,7 @@ describe("real-clock wait limits", () => {
     expect(timed.elapsedMs).toBeGreaterThanOrEqual(60_000);
   }, 80_000);
 
-  it("REQ-21 pay shows the timeout after 5 minutes", async () => {
+  it("REQ-21 pay shows MSG-06 after 5 minutes", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn((input: RequestInfo) => {
@@ -191,8 +191,13 @@ describe("real-clock wait limits", () => {
     render(<PayPage />);
     fireEvent.click(await screen.findByRole("button", { name: "Pay" }));
     expect(await screen.findByText(/Still working/)).toBeTruthy();
-    const timed = await expectTimeout(5 * 60_000);
+    const timed = await expectTimeout(
+      5 * 60_000,
+      /Payment did not go through. The plan is unpaid. You can try paying again./,
+    );
     expect(timed.elapsedMs).toBeGreaterThanOrEqual(5 * 60_000);
     expect(timed.elapsedMs).toBeLessThan(5 * 60_000 + 15_000);
+    expect(screen.queryByText(/That did not finish/)).toBeNull();
+    expect(screen.getByText(/Plan payment: unpaid/)).toBeTruthy();
   }, 330_000);
 });
