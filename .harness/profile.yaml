@@ -39,6 +39,8 @@ skills:   # every skill this repo mounts; each skill's lane is the contract's
   - write-contract
   - review-contract
   - correct-course
+  - raise-cr
+  - apply-cr
   - commit-workspace
   - open-pr
   - sync-board
