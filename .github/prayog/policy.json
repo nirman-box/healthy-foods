@@ -6,7 +6,6 @@
   "repo": "healthy-foods",
   "repo_role": "frontend",
   "task_gate": "verified",
-  "task_verified_author": true,
   "wave_signoff": "none",
   "required_labels": {
     "task": [
