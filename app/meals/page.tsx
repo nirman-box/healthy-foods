@@ -45,7 +45,6 @@ export default function MealsPage() {
   const [bookingId, setBookingId] = useState<string | null>(null);
 
   async function load() {
-    setMessage(MSG_11);
     const [mealRes, catalogRes] = await Promise.all([fetch("/api/meals"), fetch("/api/catalog")]);
     const mealBody = await mealRes.json().catch(() => ({}));
     const catalogBody = await catalogRes.json().catch(() => ({}));
@@ -148,17 +147,19 @@ export default function MealsPage() {
           {confirmation}
         </p>
       ) : null}
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
         {catalog.map((item) => {
           const meta = menuFor(item.name, item);
           const selected = catalogId === item.catalog_id;
           return (
             <Card key={item.catalog_id} className="overflow-hidden p-0 shadow-[var(--shadow-card)]">
-              <img src={meta.image} alt={item.name} className="h-44 w-full object-cover" />
-              <div className="space-y-3 p-4">
+              <img src={meta.image} alt={item.name} className="h-44 w-full object-cover md:h-52" />
+              <div className="space-y-3 p-4 md:p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h2 className="text-xl font-extrabold capitalize">{item.name}</h2>
+                    <h2 className="text-xl font-extrabold capitalize tracking-tight md:text-[1.35rem]">
+                      {item.name}
+                    </h2>
                     <p className="text-sm text-muted-foreground">
                       {meta.kcal} kcal · {meta.price}
                     </p>

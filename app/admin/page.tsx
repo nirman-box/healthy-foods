@@ -7,9 +7,19 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ClipboardList, PackageCheck, ShoppingBag, Utensils } from "lucide-react";
+import { LoadingState } from "@/components/loading-state";
+import {
+  ClipboardList,
+  CreditCard,
+  PackageCheck,
+  Settings,
+  ShoppingBag,
+  Users,
+  Utensils,
+} from "lucide-react";
 import { PHOTO_CHOICES, formatSlot, menuFor } from "@/lib/menu";
-import { fetchWithin, MSG_11, MSG_12, SAVE_WAIT_MS } from "@/lib/wait";
+import { readScreenCache, writeScreenCache } from "@/lib/screen-cache";
+import { armSlowNotice, fetchWithin, MSG_11, MSG_12, SAVE_WAIT_MS } from "@/lib/wait";
 
 type Order = { meal_id: string; status: string; name: string };
 type Meal = {
@@ -31,16 +41,34 @@ type Counts = {
 };
 
 const TABS = ["Meals", "Orders", "Payments", "Team", "Settings"] as const;
+const TAB_ICONS = {
+  Meals: Utensils,
+  Orders: ClipboardList,
+  Payments: CreditCard,
+  Team: Users,
+  Settings: Settings,
+} as const;
 const SLOTS = ["2027-01-02T12:00:00Z", "2027-01-03T12:00:00Z", "2027-01-04T19:00:00Z"];
 
+type AdminCache = {
+  orders: Order[];
+  meals: Meal[];
+  payments: Payment[];
+  counts: Counts | null;
+};
+
+const CACHE_KEY = "admin-dashboard";
+
 export default function AdminPage() {
+  const cached = readScreenCache<AdminCache>(CACHE_KEY);
   const [tab, setTab] = useState<(typeof TABS)[number]>("Orders");
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [meals, setMeals] = useState<Meal[]>([]);
-  const [payments, setPayments] = useState<Payment[]>([]);
-  const [counts, setCounts] = useState<Counts | null>(null);
+  const [orders, setOrders] = useState<Order[]>(cached?.orders ?? []);
+  const [meals, setMeals] = useState<Meal[]>(cached?.meals ?? []);
+  const [payments, setPayments] = useState<Payment[]>(cached?.payments ?? []);
+  const [counts, setCounts] = useState<Counts | null>(cached?.counts ?? null);
   const [metrics, setMetrics] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [loading, setLoading] = useState(!cached);
   const [mealName, setMealName] = useState("millet bowl");
   const [slot, setSlot] = useState("2027-01-02T12:00:00Z");
   const [kcal, setKcal] = useState("540");
@@ -53,24 +81,38 @@ export default function AdminPage() {
   const [userRole, setUserRole] = useState("kitchen");
 
   async function load() {
-    setMessage("Still working. Stay on this step.");
-    const orderRes = await fetch("/api/admin/orders");
+    const [orderRes, mealRes, countRes, payRes] = await Promise.all([
+      fetch("/api/admin/orders"),
+      fetch("/api/admin/meals"),
+      fetch("/api/admin/counts"),
+      fetch("/api/admin/payments"),
+    ]);
     const orderBody = await orderRes.json().catch(() => ({}));
     if (!orderRes.ok) {
+      setLoading(false);
       setMessage(
         typeof orderBody.detail === "string" ? orderBody.detail : "That did not finish. Try again.",
       );
       return;
     }
-    setOrders(orderBody.orders ?? []);
-    const mealBody = await fetch("/api/admin/meals").then((res) => res.json());
-    setMeals(mealBody.meals ?? []);
-    const countBody = await fetch("/api/admin/counts").then((res) => res.json());
+    const nextOrders: Order[] = orderBody.orders ?? [];
+    setOrders(nextOrders);
+    const mealBody = await mealRes.json().catch(() => ({}));
+    const nextMeals: Meal[] = mealBody.meals ?? [];
+    setMeals(nextMeals);
+    const countBody = await countRes.json().catch(() => null);
     setCounts(countBody);
-    const payRes = await fetch("/api/admin/payments");
     const payBody = await payRes.json().catch(() => ({}));
-    setPayments(payBody.payments ?? []);
+    const nextPayments: Payment[] = payBody.payments ?? [];
+    setPayments(nextPayments);
+    writeScreenCache(CACHE_KEY, {
+      orders: nextOrders,
+      meals: nextMeals,
+      payments: nextPayments,
+      counts: countBody,
+    });
     setMessage(orderBody.message ?? null);
+    setLoading(false);
   }
 
   useEffect(() => {
@@ -78,7 +120,7 @@ export default function AdminPage() {
   }, []);
 
   async function createMeal() {
-    setMessage(MSG_11);
+    const clearSlow = armSlowNotice(() => setMessage(MSG_11));
     const res = await fetchWithin(
       "/api/admin/meals",
       {
@@ -95,6 +137,7 @@ export default function AdminPage() {
       },
       SAVE_WAIT_MS,
     );
+    clearSlow();
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
       setMessage(typeof body.detail === "string" ? body.detail : "That did not finish. Try again.");
@@ -118,7 +161,7 @@ export default function AdminPage() {
   }
 
   async function saveTimeline() {
-    setMessage(MSG_11);
+    const clearSlow = armSlowNotice(() => setMessage(MSG_11));
     const res = await fetchWithin(
       "/api/admin/cancel-timeline",
       {
@@ -128,6 +171,7 @@ export default function AdminPage() {
       },
       SAVE_WAIT_MS,
     );
+    clearSlow();
     if (!res.ok) {
       setMessage(MSG_12);
       return;
@@ -156,19 +200,24 @@ export default function AdminPage() {
 
   return (
     <AppShell title="Admin">
-      <div className="mb-4 grid gap-3 sm:grid-cols-4">
+      {loading && orders.length === 0 && !counts ? (
+        <LoadingState label="Loading the dashboard." />
+      ) : null}
+      <div className="mb-5 grid gap-3 sm:grid-cols-4 md:mb-6 md:gap-4">
         {[
           { Icon: ShoppingBag, label: "Booked", value: counts?.booked ?? "—" },
           { Icon: PackageCheck, label: "Delivered", value: counts?.delivered ?? "—" },
           { Icon: ClipboardList, label: "Orders", value: orders.length },
           { Icon: Utensils, label: "Records", value: counts?.records ?? "—" },
         ].map(({ Icon, label, value }) => (
-          <Card key={label} className="p-4 shadow-[var(--shadow-card)]">
+          <Card key={label} className="p-4 shadow-[var(--shadow-card)] md:p-5">
             <div className="flex items-center gap-2 text-brand">
-              <Icon size={16} />
-              <p className="text-sm text-muted-foreground">{label}</p>
+              <Icon size={18} />
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                {label}
+              </p>
             </div>
-            <p className="mt-2 text-2xl font-extrabold">{value}</p>
+            <p className="mt-3 text-3xl font-extrabold tracking-tight">{value}</p>
           </Card>
         ))}
       </div>
@@ -179,20 +228,24 @@ export default function AdminPage() {
           {counts.missing?.length ? ` Missing: ${counts.missing.join(", ")}` : ""}
         </p>
       ) : null}
-      <div className="mb-4 flex flex-wrap gap-2">
-        {TABS.map((item) => (
-          <button
-            key={item}
-            type="button"
-            className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === item ? "bg-brand text-white" : "bg-surface"}`}
-            onClick={() => {
-              setTab(item);
-              setMessage(null);
-            }}
-          >
-            {item}
-          </button>
-        ))}
+      <div className="mb-5 flex flex-wrap gap-2 md:mb-6">
+        {TABS.map((item) => {
+          const Icon = TAB_ICONS[item];
+          return (
+            <button
+              key={item}
+              type="button"
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${tab === item ? "bg-brand text-white" : "bg-surface"}`}
+              onClick={() => {
+                setTab(item);
+                setMessage(null);
+              }}
+            >
+              <Icon size={15} />
+              {item}
+            </button>
+          );
+        })}
       </div>
 
       {tab === "Orders" ? (
@@ -207,7 +260,7 @@ export default function AdminPage() {
             {orders.map((order) => (
               <li
                 key={order.meal_id}
-                className="flex items-center justify-between gap-3 border-b border-border px-5 py-3 last:border-0"
+                className="flex items-center justify-between gap-3 border-b border-border px-5 py-3 last:border-0 md:px-6 md:py-4"
               >
                 <span className="font-semibold capitalize">
                   {order.name} · {order.status}

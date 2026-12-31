@@ -2,13 +2,14 @@
 // Login page — the documented exception allowed to use plain fetch for
 // POST /api/auth/* (no session exists yet). Everything else uses authFetch.
 import { Suspense, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { AuthFrame } from "@/components/auth-frame";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { homeForRole } from "@/lib/home";
 import { useTranslation } from "@/lib/i18n";
+import { waitForLogout } from "@/lib/session-gate";
 
 export default function LoginPage() {
   return (
@@ -20,7 +21,6 @@ export default function LoginPage() {
 
 function LoginForm() {
   const { t } = useTranslation("auth");
-  const router = useRouter();
   const params = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -39,7 +39,8 @@ function LoginForm() {
       setError("Sign-in did not succeed. You are not signed in. You can try signing in again.");
       return;
     }
-    router.push(params.get("next") ?? homeForRole(body.role));
+    await waitForLogout();
+    window.location.assign(params.get("next") ?? homeForRole(body.role));
   }
 
   return (

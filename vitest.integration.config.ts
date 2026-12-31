@@ -7,7 +7,6 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     include: ["tests/integration/**/*.test.{ts,tsx}"],
-    fileParallelism: true,
   },
   resolve: {
     alias: { "@": path.resolve(__dirname, ".") },

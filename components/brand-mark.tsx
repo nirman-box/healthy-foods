@@ -17,7 +17,7 @@ export function BrandMark({ light = false }: { light?: boolean }) {
         </svg>
       </span>
       <span
-        className={`text-lg font-extrabold tracking-tight ${light ? "text-white" : "text-brand"}`}
+        className={`text-lg font-extrabold tracking-tight md:text-xl ${light ? "text-white" : "text-brand"}`}
       >
         Healthy Foods
       </span>
