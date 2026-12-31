@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ClipboardList, Home, Shield, Soup, Wallet } from "lucide-react";
+import { ClipboardList, Home, Shield, Soup, Truck, Wallet } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
+import { trackLogout } from "@/lib/session-gate";
 import { cn } from "@/lib/utils";
 
 type Session = { email?: string; role?: string };
@@ -33,7 +34,7 @@ export function AppShell({ title, children }: { title: string; children: React.R
     { href: "/plan", label: "Home", icon: Home, show: role === "subscriber" || role === "admin" },
     { href: "/meals", label: "Menu", icon: Soup, show: role === "subscriber" },
     { href: "/kitchen", label: "Kitchen", icon: ClipboardList, show: role === "kitchen" },
-    { href: "/delivery", label: "Drops", icon: ClipboardList, show: role === "delivery" },
+    { href: "/delivery", label: "Drops", icon: Truck, show: role === "delivery" },
     { href: "/pay", label: "Pay", icon: Wallet, show: role === "subscriber" },
     { href: "/admin", label: "Admin", icon: Shield, show: role === "admin" },
   ].filter((link) => link.show);
@@ -41,7 +42,7 @@ export function AppShell({ title, children }: { title: string; children: React.R
   return (
     <div className="min-h-screen bg-background pb-28 md:pb-0">
       <header className="sticky top-0 z-20 border-b border-border bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 md:px-8 md:py-4">
           <Link
             href={role === "kitchen" ? "/kitchen" : role === "delivery" ? "/delivery" : "/plan"}
           >
@@ -75,7 +76,7 @@ export function AppShell({ title, children }: { title: string; children: React.R
               type="button"
               className="rounded-full border border-border px-3 py-2 text-sm font-semibold text-brand"
               onClick={() => {
-                void fetch("/api/auth/logout", { method: "POST" }).then(() => {
+                void trackLogout(fetch("/api/auth/logout", { method: "POST" })).then(() => {
                   window.location.href = "/login";
                 });
               }}
@@ -85,8 +86,10 @@ export function AppShell({ title, children }: { title: string; children: React.R
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-6">
-        <h1 className="mb-4 text-3xl font-extrabold tracking-tight">{title}</h1>
+      <main className="mx-auto max-w-6xl px-4 py-6 md:px-8 md:py-10">
+        <h1 className="mb-6 text-3xl font-extrabold tracking-tight md:mb-8 md:text-[2.75rem] md:leading-[1.1]">
+          {title}
+        </h1>
         {children}
       </main>
       <nav

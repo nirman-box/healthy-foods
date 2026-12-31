@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import MealsPage from "@/app/meals/page";
 import KitchenPage from "@/app/kitchen/page";
 import DeliveryPage from "@/app/delivery/page";
+import { clearScreenCache } from "@/lib/screen-cache";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/meals",
@@ -27,6 +28,7 @@ const catalog = { catalog_id: "cat-1", name: "millet bowl", slot: booked.slot };
 describe("TSK-W1-02 meal screens", () => {
   beforeEach(() => {
     cleanup();
+    clearScreenCache();
     vi.unstubAllGlobals();
   });
 
@@ -188,7 +190,8 @@ describe("TSK-W1-02 meal screens", () => {
       vi.fn(() => new Promise(() => undefined)),
     );
     render(<MealsPage />);
-    expect(await screen.findByText(/Still working/)).toBeTruthy();
+    expect(await screen.findByText(/Loading the menu/)).toBeTruthy();
+    expect(screen.queryByText(/Still working/)).toBeNull();
   });
 
   it("test_tcs_022_failed_ready", async () => {
@@ -212,7 +215,8 @@ describe("TSK-W1-02 meal screens", () => {
       vi.fn(() => new Promise(() => undefined)),
     );
     render(<KitchenPage />);
-    expect(await screen.findByText(/Still working/)).toBeTruthy();
+    expect(await screen.findByText(/Loading the kitchen queue/)).toBeTruthy();
+    expect(screen.queryByText(/Still working/)).toBeNull();
   });
 
   it("test_tcs_024_failed_deliver", async () => {
@@ -240,7 +244,8 @@ describe("TSK-W1-02 meal screens", () => {
       vi.fn(() => new Promise(() => undefined)),
     );
     render(<DeliveryPage />);
-    expect(await screen.findByText(/Still working/)).toBeTruthy();
+    expect(await screen.findByText(/Loading ready drops/)).toBeTruthy();
+    expect(screen.queryByText(/Still working/)).toBeNull();
   });
 
   it("test_tcs_028_book_refused", async () => {
@@ -406,7 +411,8 @@ describe("TSK-W1-02 meal screens", () => {
       }),
     );
     render(<DeliveryPage />);
-    expect(await screen.findByText(/Still working/)).toBeTruthy();
+    expect(await screen.findByText(/millet bowl/i)).toBeTruthy();
+    expect(screen.queryByText(/Still working/)).toBeNull();
     expect(screen.queryByText(/Drop-off not saved/)).toBeNull();
     releaseDrop(
       new Response(JSON.stringify({ address: "12 Lake Road", pin: "560001" }), {
